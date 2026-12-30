@@ -58,6 +58,7 @@ interface PluginState {
   ready: Promise<{ panelUrl: string; wsUrl: string } | null>
   devToken: string
   started: boolean
+  close?: () => Promise<void>
 }
 
 /**
@@ -77,6 +78,16 @@ export function UniDevtoolsPlugin(
     started: false,
   }
 
+  // Inspect 的 outputDir 在 configResolved 时才解析：此时 uni 插件已写入
+  // UNI_INPUT_DIR，且与 sidecar 读盘路径保持同一时刻求值
+  const inspectOptions: { build: boolean; outputDir?: string } = { build: true }
+
+  let closePromise: Promise<void> | undefined
+  function closeSidecar(): Promise<void> {
+    closePromise ??= Promise.resolve(state.close?.())
+    return closePromise
+  }
+
   function start(_config: ResolvedConfig) {
     if (state.started) return
     state.started = true
@@ -84,6 +95,7 @@ export function UniDevtoolsPlugin(
     const server = startUniDevtoolsServer(options)
     state.devToken = server.devToken
     state.ready = server.ready
+    state.close = server.close
   }
 
   const corePlugin: Plugin = {
@@ -106,6 +118,7 @@ export function UniDevtoolsPlugin(
             '@uni-helper/devtools-probes',
             '@uni-helper/devtools-probes/vue3',
             '@uni-helper/devtools-probes/vue2',
+            '@uni-helper/devtools-probes/render-hook',
             'vue-router',
             '@vue/devtools-api',
           ],
@@ -123,7 +136,28 @@ export function UniDevtoolsPlugin(
 
     configResolved(config) {
       if (!isDev) return
+      inspectOptions.outputDir = resolveInspectOutputDir()
       start(config)
+    },
+
+    configureServer(server) {
+      if (!isDev) return
+      // dev server 关闭时释放 sidecar，避免端口残留
+      server.httpServer?.once('close', () => {
+        void closeSidecar()
+      })
+    },
+
+    async closeBundle() {
+      if (!isDev) return
+      // watch 模式跨重建复用 sidecar；仅单次构建结束即关闭
+      if (this.meta.watchMode) return
+      await closeSidecar()
+    },
+
+    async closeWatcher() {
+      if (!isDev) return
+      await closeSidecar()
     },
 
     async resolveId(id, importer) {
@@ -195,14 +229,7 @@ export function UniDevtoolsPlugin(
     // Vite Inspect：build 模式（mp dev = vite build --watch 没有 dev server，
     // 中间件模式不可用）——每个 watch rebuild 在 buildEnd 全量重写报告 +
     // 自带 client UI 到工程内的 inspect 目录，sidecar 静态托管给面板 iframe
-    ...(isDev
-      ? [
-          Inspect({
-            build: true,
-            outputDir: resolveInspectOutputDir(),
-          }) as Plugin,
-        ]
-      : []),
+    ...(isDev ? [Inspect(inspectOptions) as Plugin] : []),
   ]
 }
 
