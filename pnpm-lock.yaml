@@ -58,7 +58,7 @@ importers:
         version: 9.0.0-beta.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
       devframe:
         specifier: 1.1.0
-        version: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+        version: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
     devDependencies:
       typescript:
         specifier: ^5.5.4
@@ -95,7 +95,7 @@ importers:
         version: 3.0.0
       devframe:
         specifier: 1.1.0
-        version: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+        version: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
       floating-vue:
         specifier: 5.2.2
         version: 5.2.2(vue@3.5.43(typescript@5.7.2))
@@ -113,7 +113,7 @@ importers:
         version: 3.5.43(typescript@5.7.2)
       vue-router:
         specifier: ^5.3.1
-        version: 5.3.1(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@2.0.36(typescript@5.7.2)(vue@3.5.43(typescript@5.7.2)))(rolldown@1.2.15)(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))(vue@3.5.43(typescript@5.7.2))
+        version: 5.3.1(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(rolldown@1.2.15)(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))(vue@3.5.43(typescript@5.7.2))
       vue-virtual-scroller:
         specifier: ^3.0.5
         version: 3.0.5(vue@3.5.43(typescript@5.7.2))
@@ -147,7 +147,7 @@ importers:
         version: 5.7.2
       unocss:
         specifier: ^66.10.5
-        version: 66.10.5(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(@unocss/astro@0.60.4(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)))(@unocss/postcss@0.60.4(postcss@8.5.28))(cac@7.1.0)(rolldown@1.2.15)(rollup@4.63.5)(srvx@1.0.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))
+        version: 66.10.5(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(rolldown@1.2.15)(rollup@4.63.5)(srvx@1.0.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))
       vite:
         specifier: ^8.3.1
         version: 8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)
@@ -165,17 +165,17 @@ importers:
         version: 4.2.0
       devframe:
         specifier: 1.1.0
-        version: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+        version: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
       h3:
         specifier: ^2.0.1-rc.32
         version: 2.0.1-rc.32(crossws@0.4.12(srvx@1.0.5))
     devDependencies:
       '@devframes/hub':
         specifier: ^1.1.0
-        version: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))
+        version: 1.1.0(@devframes/agentic@1.1.0)(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0)
       '@devframes/hub-ui':
         specifier: ^1.1.0
-        version: 1.2.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(@devframes/json-render@1.1.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))
+        version: 1.2.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0)(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(devframe@1.1.0)
       '@types/node':
         specifier: ^20.14.2
         version: 20.17.8
@@ -184,7 +184,7 @@ importers:
         version: link:../client
       tsdown:
         specifier: ^0.23.2
-        version: 0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+        version: 0.23.2(tsx@4.19.2)(typescript@5.7.2)
       typescript:
         specifier: ^5.4.5
         version: 5.7.2
@@ -221,7 +221,7 @@ importers:
         version: 20.17.8
       tsdown:
         specifier: ^0.23.2
-        version: 0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+        version: 0.23.2(tsx@4.19.2)(typescript@5.7.2)
       typescript:
         specifier: ^5.4.5
         version: 5.7.2
@@ -246,7 +246,7 @@ importers:
         version: 20.17.8
       tsdown:
         specifier: ^0.23.2
-        version: 0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+        version: 0.23.2(tsx@4.19.2)(typescript@5.7.2)
       typescript:
         specifier: ^5.4.5
         version: 5.7.2
@@ -261,14 +261,14 @@ importers:
         version: 4.2.0
       devframe:
         specifier: 1.1.0
-        version: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+        version: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
     devDependencies:
       '@types/node':
         specifier: ^20.14.2
         version: 20.17.8
       tsdown:
         specifier: ^0.23.2
-        version: 0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+        version: 0.23.2(tsx@4.19.2)(typescript@5.7.2)
       typescript:
         specifier: ^5.4.5
         version: 5.7.2
@@ -283,7 +283,7 @@ importers:
     devDependencies:
       tsdown:
         specifier: ^0.23.2
-        version: 0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+        version: 0.23.2(tsx@4.19.2)(typescript@5.7.2)
       typescript:
         specifier: ^5.4.5
         version: 5.7.2
@@ -323,7 +323,7 @@ importers:
         version: 8.18.0
       tsdown:
         specifier: ^0.23.2
-        version: 0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+        version: 0.23.2(tsx@4.19.2)(typescript@5.7.2)
       typescript:
         specifier: ^5.4.5
         version: 5.7.2
@@ -360,7 +360,7 @@ importers:
         version: 20.17.8
       tsdown:
         specifier: ^0.23.2
-        version: 0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+        version: 0.23.2(tsx@4.19.2)(typescript@5.7.2)
       typescript:
         specifier: ^5.4.5
         version: 5.7.2
@@ -456,8 +456,8 @@ importers:
         specifier: ^1.1.27
         version: 1.2.4
       '@open-wxa/wxa-runner-playwright':
-        specifier: ^0.8.0
-        version: 0.8.0(@playwright/test@1.64.1)
+        specifier: ^0.8.2
+        version: 0.8.2(@playwright/test@1.64.1)
       '@playwright/test':
         specifier: ^1.64.1
         version: 1.64.1
@@ -511,7 +511,7 @@ importers:
         version: 0.5.1
       devframe:
         specifier: 1.1.0
-        version: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+        version: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
       eslint:
         specifier: ^8.56.0
         version: 8.57.1
@@ -1369,15 +1369,6 @@ packages:
       devframe: 1.1.0
     peerDependenciesMeta:
       '@devframes/agentic':
-        optional: true
-
-  '@devframes/json-render@1.1.0':
-    resolution: {integrity: sha512-9+g13ZS40JPQ6wPnN8pkimAHDaonIPGmrwarL5kQnY51MdngSjcdRz3RWTro6RmCx/h/fnMRxgRsAUPCt9s9TA==}
-    peerDependencies:
-      '@devframes/hub': 1.1.0
-      devframe: 1.1.0
-    peerDependenciesMeta:
-      '@devframes/hub':
         optional: true
 
   '@dprint/formatter@0.3.0':
@@ -2478,11 +2469,6 @@ packages:
     resolution: {integrity: sha512-f5DRIOZf7wxogefH03RjMPMdBF7ADTWUMoOs9kaJo06EfwF+aFhMZMDZxHg/Xe12hptN9xoZjGso2fdjapBRIA==}
     engines: {node: '>=10'}
 
-  '@json-render/core@0.21.0':
-    resolution: {integrity: sha512-vysEbTjO1y8mEgAsp0tztRyaWCkNsBrG8MhAqbndGK3qmMXjMRdCNtk21+AQRNKdRelFGVAwBgtUNW8tfjQlsw==}
-    peerDependencies:
-      zod: ^4.0.0
-
   '@modelcontextprotocol/client@2.3.1':
     resolution: {integrity: sha512-mIGZXpHsjnZ6lD+gD/WCMpR5k8yVQQ8nNFH1N0Srf7AvnwTUMYD6pvTY8ng2+He5FfV7YMZLmrjL7cLa/cc3dQ==}
     engines: {node: '>=20'}
@@ -2514,24 +2500,23 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@open-wxa/wxa-baselib@https://codeload.github.com/open-wxa/wxa-baselib/tar.gz/25495a9ea11724fee7e276e2db9b2c9e8cba9175':
-    resolution: {tarball: https://codeload.github.com/open-wxa/wxa-baselib/tar.gz/25495a9ea11724fee7e276e2db9b2c9e8cba9175}
-    version: 0.1.0
+  '@open-wxa/wxa-baselib@0.1.0':
+    resolution: {integrity: sha512-mt2Nsd3mt7mXh3GhpSQzTHvzi6l++Xhwdd7CH9PJJv3yTh4QXC8y9+E2QkL5URO76RToLahACRwCmrgmMYQsaA==}
 
-  '@open-wxa/wxa-runner-compiler@0.8.0':
-    resolution: {integrity: sha512-U4WexgSU1QzHjZOlIFOFwlIMLpl/rbjaJ2yQ5qcqgUGAad4zjodEfCausGoklrMQ2EfqlY0tbWUjNmky971sSA==}
+  '@open-wxa/wxa-runner-compiler@0.8.2':
+    resolution: {integrity: sha512-rj2VN6op3humTqoBiMpxp5HIpdmH6AupxHjCEVpuQlxa4eq81/lCuA6njYsJ5g0la8RFmsOnckTpYhGWIAmAtg==}
     engines: {node: '>=18'}
 
-  '@open-wxa/wxa-runner-core@0.8.0':
-    resolution: {integrity: sha512-tSbXQSjO1VkIAy3QQOt1yEH7lrwdGModYxZaXMiavD93zsQRwOkGfq7GwJdgnepwcWfudA2KsmCIzTl4FWXxJw==}
+  '@open-wxa/wxa-runner-core@0.8.2':
+    resolution: {integrity: sha512-L8dUR7hPWcF6C3JXUx/eSQ4N7/BirD1xrpADJuu+w7lDNvMwMmt8BhEqNWmoyCp1eUCqqbAbpCbJzX6q5bLwXA==}
     engines: {node: '>=18'}
 
-  '@open-wxa/wxa-runner-extractor@0.8.0':
-    resolution: {integrity: sha512-KvQ8DC9ms0n8wzOVm9+6JTkOnPzNqp4ciosWHi6j4cndyi5VIA97iTtBzp+mDGEowFu0V18aJ23WmFCX9DKqRA==}
+  '@open-wxa/wxa-runner-extractor@0.8.2':
+    resolution: {integrity: sha512-JUlNfGBejxDRDR+2v1VT5wRhb4x+a2Sdv02cnM645sLCAIDB+wqQVmC+PnsNlQX1lIRcrmlHdjkCFMFaJj6oBA==}
     engines: {node: '>=18'}
 
-  '@open-wxa/wxa-runner-playwright@0.8.0':
-    resolution: {integrity: sha512-3rWK5aWiPNly6KSGQkHmKa16DMkB/UEab+WateMMLN62z7BYQQIPGpf6rd3N+FFjqiF2xR8uMO9oSAvwnvca1A==}
+  '@open-wxa/wxa-runner-playwright@0.8.2':
+    resolution: {integrity: sha512-d3r6q8HUwBzEb3pJciPQW1zPAi2nbdHyCjtZCdyQJZedCT18ZbJOsC2YDbBdMKpneGdb1TgAhh/a4217DD1FBw==}
     engines: {node: '>=18'}
     peerDependencies:
       '@playwright/test': '>=1.64.0'
@@ -3579,14 +3564,6 @@ packages:
       vite:
         optional: true
 
-  '@unocss/astro@0.60.4':
-    resolution: {integrity: sha512-mfWiEVCUP00gxrMewwPfnTuw+ur5b6uIBRH2tIGkvfI21rLyZw8TIF08w7USz9C/47rvzsixBtCqq7v0g3Tw9w==}
-    peerDependencies:
-      vite: ^2.9.0 || ^3.0.0-0 || ^4.0.0 || ^5.0.0-0
-    peerDependenciesMeta:
-      vite:
-        optional: true
-
   '@unocss/cli@0.58.9':
     resolution: {integrity: sha512-q7qlwX3V6UaqljWUQ5gMj36yTA9eLuuRywahdQWt1ioy4aPF/MEEfnMBZf/ntrqf5tIT5TO8fE11nvCco2Q/sA==}
     engines: {node: '>=14'}
@@ -3659,12 +3636,6 @@ packages:
     peerDependencies:
       postcss: ^8.4.21
 
-  '@unocss/postcss@0.60.4':
-    resolution: {integrity: sha512-mHha4BoOpCWRRL5EFJqsj+BiYxOBPXUZDFbSWmA8oAMBwcA/yqtnaRF2tqI9CK+CDfhmtbYF64KdTLh9pf6BvQ==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      postcss: ^8.4.21
-
   '@unocss/preset-attributify@0.58.9':
     resolution: {integrity: sha512-ucP+kXRFcwmBmHohUVv31bE/SejMAMo7Hjb0QcKVLyHlzRWUJsfNR+jTAIGIUSYxN7Q8MeigYsongGo3nIeJnQ==}
 
@@ -3730,9 +3701,6 @@ packages:
 
   '@unocss/reset@0.58.9':
     resolution: {integrity: sha512-nA2pg3tnwlquq+FDOHyKwZvs20A6iBsKPU7Yjb48JrNnzoaXqE+O9oN6782IG2yKVW4AcnsAnAnM4cxXhGzy1w==}
-
-  '@unocss/reset@0.60.4':
-    resolution: {integrity: sha512-MEngG4byIHnfb0osvxqU2gBdBkXPPE4z+G9HeEt3JUadWAp2gggm8ojC1/1PoJF5M31loxGEVVrB0FLSKACw3g==}
 
   '@unocss/rollup@66.10.5':
     resolution: {integrity: sha512-Ii1srTmJ1kF3yHdt1vdIiYID4cAeaxooSQJ1LIWLxy0Xr2/QVXKlcxp9KdXti8nfrmPcx3oWYDa92sEHVxIpgQ==}
@@ -8336,10 +8304,12 @@ packages:
   yuku-core@0.19.0:
     resolution: {integrity: sha512-kYK9e1XdfirNhkipzW0wmMcSWcVF/CWnuugodfVYRCUwvoBefweL9HzB96OiKEhsx78V5WbUxbJqlizMX869Qg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-parser@0.19.0:
     resolution: {integrity: sha512-XrBh9ZiQK5mJVRxZBAvD6LwRyAYrK3MFtH3+onyuxFL5hFD44EC3QOmIC1FjTj6H2MMwq46/NAI+NZxLZPZgxg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   zigpty@0.2.1:
     resolution: {integrity: sha512-MR9JqJx2wf5f4wz8zpx050AlqrmWeIW+1h0SO5iEyhG3HFRjY5luC3szS2ux2EGuPjE5OU9ZAuiCBeMWBTrqZw==}
@@ -9878,24 +9848,22 @@ snapshots:
     dependencies:
       '@modelcontextprotocol/client': 2.3.1
       '@modelcontextprotocol/server': 2.3.1
-      devframe: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+      devframe: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
       h3: 2.0.1-rc.32(crossws@0.4.12(srvx@1.0.5))
       pathe: 2.0.3
     transitivePeerDependencies:
       - crossws
       - ocache
 
-  '@devframes/hub-ui@1.2.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(@devframes/json-render@1.1.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))':
+  '@devframes/hub-ui@1.2.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0)(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(devframe@1.1.0)':
     dependencies:
-      '@devframes/hub': 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))
-      devframe: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
-    optionalDependencies:
-      '@devframes/json-render': 1.1.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))
+      '@devframes/hub': 1.1.0(@devframes/agentic@1.1.0)(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0)
+      devframe: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
 
-  '@devframes/hub@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))':
+  '@devframes/hub@1.1.0(@devframes/agentic@1.1.0)(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0)':
     dependencies:
       destr: 2.0.5
-      devframe: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+      devframe: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
       h3: 2.0.1-rc.32(crossws@0.4.12(srvx@1.0.5))
       pathe: 2.0.3
       tinyexec: 1.3.1
@@ -9905,15 +9873,6 @@ snapshots:
     transitivePeerDependencies:
       - crossws
       - ocache
-
-  '@devframes/json-render@1.1.0(@devframes/hub@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))':
-    dependencies:
-      '@json-render/core': 0.21.0(zod@4.6.5)
-      devframe: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
-      zod: 4.6.5
-    optionalDependencies:
-      '@devframes/hub': 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5))
-    optional: true
 
   '@dprint/formatter@0.3.0':
     optional: true
@@ -10915,11 +10874,6 @@ snapshots:
       string-argv: 0.3.2
       type-detect: 4.1.0
 
-  '@json-render/core@0.21.0(zod@4.6.5)':
-    dependencies:
-      zod: 4.6.5
-    optional: true
-
   '@modelcontextprotocol/client@2.3.1':
     dependencies:
       '@modelcontextprotocol/core': 2.3.1
@@ -10954,19 +10908,19 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.17.1
 
-  '@open-wxa/wxa-baselib@https://codeload.github.com/open-wxa/wxa-baselib/tar.gz/25495a9ea11724fee7e276e2db9b2c9e8cba9175':
+  '@open-wxa/wxa-baselib@0.1.0':
     optional: true
 
-  '@open-wxa/wxa-runner-compiler@0.8.0':
+  '@open-wxa/wxa-runner-compiler@0.8.2':
     dependencies:
-      '@open-wxa/wxa-runner-extractor': 0.8.0
+      '@open-wxa/wxa-runner-extractor': 0.8.2
     optionalDependencies:
       miniprogram-compiler: 0.2.3
 
-  '@open-wxa/wxa-runner-core@0.8.0':
+  '@open-wxa/wxa-runner-core@0.8.2':
     dependencies:
-      '@open-wxa/wxa-runner-compiler': 0.8.0
-      '@open-wxa/wxa-runner-extractor': 0.8.0
+      '@open-wxa/wxa-runner-compiler': 0.8.2
+      '@open-wxa/wxa-runner-extractor': 0.8.2
       chokidar: 3.6.0
       esbuild: 0.28.2
       express: 4.21.1
@@ -10976,13 +10930,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@open-wxa/wxa-runner-extractor@0.8.0':
+  '@open-wxa/wxa-runner-extractor@0.8.2':
     optionalDependencies:
-      '@open-wxa/wxa-baselib': https://codeload.github.com/open-wxa/wxa-baselib/tar.gz/25495a9ea11724fee7e276e2db9b2c9e8cba9175
+      '@open-wxa/wxa-baselib': 0.1.0
 
-  '@open-wxa/wxa-runner-playwright@0.8.0(@playwright/test@1.64.1)':
+  '@open-wxa/wxa-runner-playwright@0.8.2(@playwright/test@1.64.1)':
     dependencies:
-      '@open-wxa/wxa-runner-core': 0.8.0
+      '@open-wxa/wxa-runner-core': 0.8.2
       '@playwright/test': 1.64.1
     transitivePeerDependencies:
       - bufferutil
@@ -11756,17 +11710,6 @@ snapshots:
     transitivePeerDependencies:
       - rollup
 
-  '@unocss/astro@0.60.4(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))':
-    dependencies:
-      '@unocss/core': 0.60.4
-      '@unocss/reset': 0.60.4
-      '@unocss/vite': 0.60.4(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))
-    optionalDependencies:
-      vite: 8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)
-    transitivePeerDependencies:
-      - rollup
-    optional: true
-
   '@unocss/cli@0.58.9(rollup@4.63.5)':
     dependencies:
       '@ampproject/remapping': 2.3.0
@@ -11899,7 +11842,7 @@ snapshots:
       '@unocss/config': 66.10.5
       '@unocss/core': 66.10.5
       '@unocss/rule-utils': 66.10.5
-      devframe: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+      devframe: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
       tinyglobby: 0.2.17
       unplugin-utils: 0.3.2
     transitivePeerDependencies:
@@ -11917,17 +11860,6 @@ snapshots:
       fast-glob: 3.3.2
       magic-string: 0.30.21
       postcss: 8.5.28
-
-  '@unocss/postcss@0.60.4(postcss@8.5.28)':
-    dependencies:
-      '@unocss/config': 0.60.4
-      '@unocss/core': 0.60.4
-      '@unocss/rule-utils': 0.60.4
-      css-tree: 2.3.1
-      fast-glob: 3.3.2
-      magic-string: 0.30.21
-      postcss: 8.5.28
-    optional: true
 
   '@unocss/preset-attributify@0.58.9':
     dependencies:
@@ -12047,9 +11979,6 @@ snapshots:
 
   '@unocss/reset@0.58.9': {}
 
-  '@unocss/reset@0.60.4':
-    optional: true
-
   '@unocss/rollup@66.10.5(rolldown@1.2.15)(rollup@4.63.5)':
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -12167,23 +12096,6 @@ snapshots:
       vite: 5.2.8(@types/node@20.17.8)(lightningcss@1.33.0)(terser@5.36.0)
     transitivePeerDependencies:
       - rollup
-
-  '@unocss/vite@0.60.4(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))':
-    dependencies:
-      '@ampproject/remapping': 2.3.0
-      '@rollup/pluginutils': 5.1.3(rollup@4.63.5)
-      '@unocss/config': 0.60.4
-      '@unocss/core': 0.60.4
-      '@unocss/inspector': 0.60.4
-      '@unocss/scope': 0.60.4
-      '@unocss/transformer-directives': 0.60.4
-      chokidar: 3.6.0
-      fast-glob: 3.3.2
-      magic-string: 0.30.21
-      vite: 8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)
-    transitivePeerDependencies:
-      - rollup
-    optional: true
 
   '@unocss/vite@66.10.5(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))':
     dependencies:
@@ -12460,7 +12372,7 @@ snapshots:
 
   '@vue/devtools-kit@9.0.0-beta.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)':
     dependencies:
-      devframe: 1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)
+      devframe: 1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5)
     transitivePeerDependencies:
       - '@devframes/agentic'
       - cac
@@ -13312,19 +13224,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  devframe@1.1.0(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5):
-    dependencies:
-      crossws: 0.4.12(srvx@1.0.5)
-      h3: 2.0.1-rc.32(crossws@0.4.12(srvx@1.0.5))
-      nostics: 1.3.0
-      pathe: 2.0.3
-    optionalDependencies:
-      '@devframes/agentic': 1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0)
-      cac: 7.1.0
-    transitivePeerDependencies:
-      - ocache
-      - srvx
-
   devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.0.0)(srvx@1.0.5):
     dependencies:
       crossws: 0.4.12(srvx@1.0.5)
@@ -13334,6 +13233,19 @@ snapshots:
     optionalDependencies:
       '@devframes/agentic': 1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0)
       cac: 7.0.0
+    transitivePeerDependencies:
+      - ocache
+      - srvx
+
+  devframe@1.1.0(@devframes/agentic@1.1.0)(cac@7.1.0)(srvx@1.0.5):
+    dependencies:
+      crossws: 0.4.12(srvx@1.0.5)
+      h3: 2.0.1-rc.32(crossws@0.4.12(srvx@1.0.5))
+      nostics: 1.3.0
+      pathe: 2.0.3
+    optionalDependencies:
+      '@devframes/agentic': 1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0)
+      cac: 7.1.0
     transitivePeerDependencies:
       - ocache
       - srvx
@@ -15566,15 +15478,6 @@ snapshots:
     optionalDependencies:
       typescript: 5.7.2
 
-  pinia@2.0.36(typescript@5.7.2)(vue@3.5.43(typescript@5.7.2)):
-    dependencies:
-      '@vue/devtools-api': 6.6.4
-      vue: 3.5.43(typescript@5.7.2)
-      vue-demi: 0.14.10(vue@3.5.43(typescript@5.7.2))
-    optionalDependencies:
-      typescript: 5.7.2
-    optional: true
-
   pirates@4.0.6: {}
 
   pixelmatch@4.0.2:
@@ -15873,7 +15776,7 @@ snapshots:
     dependencies:
       glob: 7.2.3
 
-  rolldown-plugin-dts@0.29.0-beta.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(rolldown@1.2.15)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2)):
+  rolldown-plugin-dts@0.29.0-beta.2(rolldown@1.2.15)(typescript@5.7.2):
     dependencies:
       dts-resolver: 3.0.0
       get-tsconfig: 5.0.0-beta.6
@@ -15883,10 +15786,7 @@ snapshots:
       yuku-codegen: 0.19.0
       yuku-parser: 0.19.0
     optionalDependencies:
-      '@volar/typescript': 1.11.1
-      '@vue/language-core': 1.8.27(typescript@5.7.2)
       typescript: 5.7.2
-      vue-tsc: 1.8.27(typescript@5.7.2)
     transitivePeerDependencies:
       - oxc-resolver
 
@@ -16475,7 +16375,7 @@ snapshots:
     dependencies:
       typescript: 5.7.2
 
-  tsdown@0.23.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(tsx@4.19.2)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2)):
+  tsdown@0.23.2(tsx@4.19.2)(typescript@5.7.2):
     dependencies:
       cac: 7.1.0
       defu: 6.1.7
@@ -16485,7 +16385,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.2.15
-      rolldown-plugin-dts: 0.29.0-beta.2(@volar/typescript@1.11.1)(@vue/language-core@1.8.27(typescript@5.7.2))(rolldown@1.2.15)(typescript@5.7.2)(vue-tsc@1.8.27(typescript@5.7.2))
+      rolldown-plugin-dts: 0.29.0-beta.2(rolldown@1.2.15)(typescript@5.7.2)
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tree-kill: 1.2.2
@@ -16683,7 +16583,7 @@ snapshots:
       - rollup
       - supports-color
 
-  unocss@66.10.5(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(@unocss/astro@0.60.4(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)))(@unocss/postcss@0.60.4(postcss@8.5.28))(cac@7.1.0)(rolldown@1.2.15)(rollup@4.63.5)(srvx@1.0.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)):
+  unocss@66.10.5(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(rolldown@1.2.15)(rollup@4.63.5)(srvx@1.0.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)):
     dependencies:
       '@unocss/cli': 66.10.5
       '@unocss/core': 66.10.5
@@ -16703,9 +16603,6 @@ snapshots:
       '@unocss/transformer-directives': 66.10.5
       '@unocss/transformer-variant-group': 66.10.5
       '@unocss/vite': 66.10.5(@devframes/agentic@1.1.0(crossws@0.4.12(srvx@1.0.5))(devframe@1.1.0))(cac@7.1.0)(srvx@1.0.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))
-    optionalDependencies:
-      '@unocss/astro': 0.60.4(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))
-      '@unocss/postcss': 0.60.4(postcss@8.5.28)
     transitivePeerDependencies:
       - '@devframes/agentic'
       - cac
@@ -16968,11 +16865,6 @@ snapshots:
     dependencies:
       vue: 3.5.13(typescript@5.7.2)
 
-  vue-demi@0.14.10(vue@3.5.43(typescript@5.7.2)):
-    dependencies:
-      vue: 3.5.43(typescript@5.7.2)
-    optional: true
-
   vue-eslint-parser@9.4.3(eslint@8.57.1):
     dependencies:
       debug: 4.4.3
@@ -17002,7 +16894,7 @@ snapshots:
       '@vue/devtools-api': 6.6.4
       vue: 3.5.13(typescript@5.7.2)
 
-  vue-router@5.3.1(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(pinia@2.0.36(typescript@5.7.2)(vue@3.5.43(typescript@5.7.2)))(rolldown@1.2.15)(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))(vue@3.5.43(typescript@5.7.2)):
+  vue-router@5.3.1(@vue/compiler-sfc@3.5.43)(esbuild@0.28.2)(rolldown@1.2.15)(rollup@4.63.5)(vite@8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1))(vue@3.5.43(typescript@5.7.2)):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.43(typescript@5.7.2))
       '@vue/devtools-api': 8.2.1
@@ -17023,7 +16915,6 @@ snapshots:
       vue: 3.5.43(typescript@5.7.2)
     optionalDependencies:
       '@vue/compiler-sfc': 3.5.43
-      pinia: 2.0.36(typescript@5.7.2)(vue@3.5.43(typescript@5.7.2))
       vite: 8.3.1(@types/node@20.17.8)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.82.0)(terser@5.36.0)(tsx@4.19.2)(yaml@2.6.1)
     transitivePeerDependencies:
       - '@farmfe/core'
