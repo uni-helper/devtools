@@ -180,8 +180,17 @@ export function createUniSocketChannel(
   }
 
   function doSend(data: any) {
-    const rawData =
-      typeof data === 'string' ? data : JSON.stringify(data, wireReplacer)
+    let rawData: string
+    if (typeof data === 'string') {
+      rawData = data
+    } else {
+      try {
+        rawData = JSON.stringify(data, wireReplacer)
+      } catch (err) {
+        console.warn('[uni-devtools-agent] Failed to serialize frame:', err)
+        return
+      }
+    }
     if (!socketTask || typeof socketTask.send !== 'function') {
       enqueue(rawData)
       return

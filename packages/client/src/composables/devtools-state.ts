@@ -2,7 +2,6 @@ import type {
   ComponentStateSnapshotMessage,
   EncodedValue,
   RuntimeCommandRequest,
-  RuntimeQueryRequest,
   StateEntry,
 } from '@vue/devtools-kit'
 import type { DevtoolsRpcClient } from '@vue/devtools-kit/client'
@@ -367,39 +366,6 @@ export function createDevtoolsState(options: DevtoolsStateOptions) {
     }
   }
 
-  async function storeStateEntryAsGlobal(
-    entry: StateEntry,
-  ): Promise<string | undefined> {
-    const client = getRpcClient()
-    if (!client) return
-
-    const value = getEntryValue(entry)
-    const displayHandle = getValueHandle(getDisplayEncodedValue(value))
-    const inspectorEntry = getInspectorEntryMeta(entry)
-    const componentId = selectedComponentId.value
-
-    let payload:
-      | RuntimeQueryRequest<'values:storeAsGlobal'>['payload']
-      | undefined
-    if (displayHandle) {
-      payload = { handle: displayHandle }
-    } else if (!inspectorEntry && componentId && entry.path.length >= 1) {
-      const [sectionId, ...path] = entry.path
-      payload = { componentId, sectionId, path }
-    } else {
-      const customHandle = getCustomEncodedValue(value)?.handle
-      if (customHandle) payload = { handle: customHandle }
-    }
-    if (!payload) return
-
-    const result = await client.query({
-      type: 'values:storeAsGlobal',
-      appId: selectedAppId.value,
-      payload,
-    })
-    return result?.varName
-  }
-
   function isComputedStateEntry(entry: StateEntry): boolean {
     if (getInspectorEntryMeta(entry) || entry.path.length !== 2) return false
     if (entry.meta?.stateType === 'computed') return true
@@ -480,31 +446,6 @@ export function createDevtoolsState(options: DevtoolsStateOptions) {
         },
       },
       'Unable to delete state entry',
-    )
-  }
-
-  async function addComponentStateEntry(parentEntry: StateEntry) {
-    if (getInspectorEntryMeta(parentEntry))
-      throw new Error('Adding inspector state entries is not supported')
-
-    const client = getRpcClient()
-    const componentId = selectedComponentId.value
-    if (!client || !componentId) return
-
-    const [sectionId, ...path] = parentEntry.path
-    await mutateComponentState(
-      componentId,
-      {
-        type: 'components:addState',
-        appId: selectedAppId.value,
-        payload: {
-          componentId,
-          sectionId,
-          path,
-          value: undefined,
-        },
-      },
-      'Unable to add state entry',
     )
   }
 
@@ -745,12 +686,10 @@ export function createDevtoolsState(options: DevtoolsStateOptions) {
     selectInspectorNode,
     showMoreComponentStateEntries,
     expandEntryValue,
-    storeStateEntryAsGlobal,
     isComputedStateEntry,
     recomputeStateEntry,
     editComponentState,
     deleteComponentState,
-    addComponentStateEntry,
     executeCustomStateAction,
     getEntryKey,
     getEntryValue,

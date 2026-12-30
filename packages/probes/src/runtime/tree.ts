@@ -165,7 +165,7 @@ export function getVueRuntimeVersion(): string | undefined {
 /** 文件路径 → 显示名（取 basename 去扩展名，如 `layouts/default.vue` → `default`） */
 function fileBasename(file: string | undefined): string | undefined {
   if (!file) return undefined
-  const base = file.split('/').pop() || file
+  const base = file.split(/[\\/]/).pop() || file
   const stripped = base.replace(/\.[^.]+$/, '')
   return stripped || undefined
 }

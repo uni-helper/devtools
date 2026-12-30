@@ -300,7 +300,7 @@ function createPendingRecord(
   const id = allocateNextRecordId()
 
   let method = 'GET'
-  if (type === 'upload' || type === 'download') {
+  if (type === 'upload') {
     method = 'POST'
   } else if (options?.method) {
     method = String(options.method).toUpperCase()

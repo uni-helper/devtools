@@ -14,7 +14,6 @@ import {
   toggleFavoriteComponent,
 } from '../composables/component-tree-preferences'
 import { useDevtoolsClient } from '../composables/devtools-client'
-import { useDevtoolsSettings } from '../composables/settings'
 
 interface ComponentPageAction {
   icon: string
@@ -28,30 +27,22 @@ interface ComponentPageAction {
 
 const {
   apps,
-  cancelComponentInspection,
   cancelComponentTreeExpansion,
   components,
-  componentInspecting,
   componentState,
   componentStateLoading,
   error,
   expandComponentTreeNode,
   getSelectedComponentRenderCode,
-  highlightComponent,
-  inspectComponentInPage,
-  inspectSelectedComponentDom,
   openSelectedComponentInEditor,
   openInEditorAvailable,
-  scrollToSelectedComponent,
   selectComponent: setSelectedComponent,
   selectedComponent,
   selectedComponentId,
   selectedApp,
   routerSnapshot,
   showMoreComponentStateEntries,
-  unhighlightComponent,
 } = useDevtoolsClient()
-const { settings } = useDevtoolsSettings()
 const container = ref<HTMLElement>()
 const horizontal = ref(false)
 const filterComponentName = ref('')
@@ -79,7 +70,6 @@ const componentTreeNodes = computed(() =>
     components.value,
     filterComponentName.value,
     favoriteComponentKeys.value,
-    settings.highlightUpdates,
   ),
 )
 
@@ -107,17 +97,6 @@ const componentTreeActions = computed<ComponentPageAction[]>(() => [
     pressed: filterComponentName.value.trim() === 'is:favorite',
     rounded: 'full',
     run: toggleFavoriteFilter,
-  },
-  {
-    icon: 'i-carbon-select-window',
-    tooltip: componentInspecting.value
-      ? 'Cancel selecting component'
-      : 'Select component in the page',
-    ariaLabel: 'Select component in the page',
-    active: componentInspecting.value,
-    pressed: componentInspecting.value,
-    rounded: 'full',
-    run: inspectComponent,
   },
 ])
 
@@ -150,12 +129,6 @@ const componentStateActions = computed<ComponentPageAction[]>(() => {
 
   const actions: ComponentPageAction[] = [
     {
-      icon: 'i-carbon-view',
-      tooltip: 'Scroll to component',
-      ariaLabel: 'Scroll to component',
-      run: scrollToComponent,
-    },
-    {
       icon: 'i-carbon-code',
       tooltip: 'Show render code',
       ariaLabel: 'Show render code',
@@ -172,13 +145,6 @@ const componentStateActions = computed<ComponentPageAction[]>(() => {
     })
   }
 
-  actions.push({
-    icon: 'i-carbon-debug',
-    tooltip: 'Inspect DOM',
-    ariaLabel: 'Inspect DOM',
-    run: inspectComponentDom,
-  })
-
   return actions
 })
 
@@ -191,19 +157,6 @@ async function selectComponent(componentId: string) {
   persistSelectedComponent(componentId)
   setSelectedComponent(componentId)
   await nextTick()
-}
-
-async function inspectComponent() {
-  if (componentInspecting.value) {
-    await cancelComponentInspection()
-    return
-  }
-
-  const result = await inspectComponentInPage()
-  if (!result) return
-
-  filterComponentName.value = ''
-  await selectComponent(result.componentId)
 }
 
 function toggleFavoriteFilter() {
@@ -230,14 +183,6 @@ function persistSelectedComponent(componentId: string) {
     componentRoutePath.value,
     component,
   )
-}
-
-async function scrollToComponent() {
-  await runComponentAction(scrollToSelectedComponent)
-}
-
-async function inspectComponentDom() {
-  await runComponentAction(inspectSelectedComponentDom)
 }
 
 async function openComponentInEditor() {
@@ -267,41 +212,16 @@ function runComponentStateAction(index: number) {
   void componentStateActions.value[index]?.run()
 }
 
-function handleComponentsKeydown(event: KeyboardEvent) {
-  if (isEditableTarget(event.target)) return
-
-  if (event.key.toLowerCase() === 's' && (event.ctrlKey || event.metaKey)) {
-    event.preventDefault()
-    void inspectComponent()
-    return
-  }
-
-  if (event.key === 'Escape' && componentInspecting.value) {
-    event.preventDefault()
-    void cancelComponentInspection()
-  }
-}
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  const tag = target.tagName.toLowerCase()
-  return tag === 'input' || tag === 'textarea' || target.isContentEditable
-}
-
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
     horizontal.value = entry.contentRect.width < 700
   })
   if (container.value) observer.observe(container.value)
-  window.addEventListener('keydown', handleComponentsKeydown)
 })
 
 onUnmounted(() => {
   cancelComponentTreeExpansion()
   observer?.disconnect()
-  window.removeEventListener('keydown', handleComponentsKeydown)
-  if (componentInspecting.value) void cancelComponentInspection()
-  void unhighlightComponent()
 })
 </script>
 
@@ -333,8 +253,6 @@ onUnmounted(() => {
           @action="runComponentTreeAction"
           @expand="(componentId) => void expandComponentTreeNode(componentId)"
           @collapse="cancelComponentTreeExpansion"
-          @hover="(componentId) => void highlightComponent(componentId)"
-          @leave="() => void unhighlightComponent()"
           @select="(componentId) => void selectComponent(componentId)"
           @toggle-favorite="toggleComponentFavorite"
         />

@@ -568,7 +568,7 @@ export function createMockBackend(
       latestId: records.reduce((max, r) => Math.max(max, r.id), 0),
       updatedAt: Date.now(),
     }
-    for (const cb of [...networkListeners]) cb(snapshot)
+    for (const cb of Array.from(networkListeners)) cb(snapshot)
   }
 
   return {

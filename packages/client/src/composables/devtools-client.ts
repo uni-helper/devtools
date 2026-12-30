@@ -2,7 +2,6 @@ import type {
   AppSnapshot,
   DevtoolsCapabilitiesMessage,
   ComponentTreeNodeSnapshot as ComponentSnapshot,
-  ComponentInspectionResultMessage as ComponentInspectionResult,
   InspectorsListMessage as InspectorsSnapshotResult,
   CustomInspectorTreeNode,
   PluginSnapshot,
@@ -17,7 +16,6 @@ import { applyComponentTreePatches as patchComponentTree } from '../utils/compon
 import { createDevtoolsConnection } from './devtools-connection'
 import { createDevtoolsTimeline } from './devtools-timeline'
 import { createDevtoolsState } from './devtools-state'
-import { useDevtoolsSettings } from './settings'
 import { createComponentTreeLoader } from './component-tree-loader'
 
 export type { TimelineEntry, TimelineLayerEntry } from './devtools-timeline'
@@ -85,6 +83,7 @@ const {
   error,
   frames,
   activeFrameId,
+  uniNetwork,
   getRpcClient,
   getViteRpcClient,
   selectFrame,
@@ -112,7 +111,6 @@ const {
   handleTimelineEvent,
   resetTimeline,
 } = createDevtoolsTimeline(getRpcClient)
-const componentInspecting = ref(false)
 const componentTreeLoader = createComponentTreeLoader({
   getClient: getRpcClient,
   getAppId: () => selectedAppId.value,
@@ -140,12 +138,10 @@ const {
   selectInspectorNode,
   showMoreComponentStateEntries,
   expandEntryValue,
-  storeStateEntryAsGlobal,
   isComputedStateEntry,
   recomputeStateEntry,
   editComponentState,
   deleteComponentState,
-  addComponentStateEntry,
   executeCustomStateAction,
   getEntryKey,
   getEntryValue,
@@ -174,34 +170,19 @@ watch(components, (nodes) => {
     selectedComponentId.value = nodes[0]?.id
 })
 
-const { settings } = useDevtoolsSettings()
-watch(
-  [connected, () => settings.highlightUpdates],
-  ([isConnected, highlightUpdates]) => {
-    if (!isConnected) return
-    void getRpcClient()
-      ?.command({
-        type: 'components:setHighlightUpdates',
-        payload: { enabled: highlightUpdates },
-      })
-      .catch(() => {})
-  },
-)
-
 export function useDevtoolsClient() {
   return {
     apps,
     components,
     componentState,
     componentStateLoading,
-    componentInspecting,
     connected,
-    addComponentStateEntry,
     deleteComponentState,
     error,
     expandedValues,
     frames,
     activeFrameId,
+    uniNetwork,
     inspectors,
     inspectorInvalidations,
     lastUpdatedAt,
@@ -238,32 +219,25 @@ export function useDevtoolsClient() {
     getEntryKey,
     getEntryValue,
     getSelectedComponentRenderCode,
-    highlightComponent,
-    inspectSelectedComponentDom,
     openSelectedComponentInEditor,
     openFileInEditor,
     navigateRoute,
     updatePluginSetting,
     executeCustomStateAction,
-    cancelComponentInspection,
     clearTimelineEvents,
     refreshData,
-    inspectComponentInPage,
     inspectTimelineEvent,
     isTimelineLayerEnabled,
-    scrollToSelectedComponent,
     selectApp,
     selectComponent,
     selectFrame,
     selectInspectorNode,
     selectTimelineLayer,
     showMoreComponentStateEntries,
-    storeStateEntryAsGlobal,
     isComputedStateEntry,
     recomputeStateEntry,
     toggleTimelineLayerEnabled,
     toggleTimelineRecording,
-    unhighlightComponent,
   }
 }
 
@@ -576,89 +550,6 @@ async function callInspectorNodeAction(
   assertCommandSucceeded(result, 'Unable to run inspector node action')
 }
 
-async function inspectComponentInPage(): Promise<
-  ComponentInspectionResult | undefined
-> {
-  const client = getRpcClient()
-  if (!client) return
-
-  componentInspecting.value = true
-
-  try {
-    const result = await client.query({
-      type: 'components:inspect',
-    })
-    if (!result) return
-
-    if (result.appId !== selectedAppId.value) {
-      selectedAppId.value = result.appId
-      componentState.value = undefined
-      clearExpandedValues()
-      await refreshData()
-    }
-
-    if (result.nodes) {
-      applyComponentTreePatches(
-        result.nodes.map((node) => ({
-          op: 'insert' as const,
-          parentId: node.parentId,
-          node,
-        })),
-      )
-    }
-    selectedComponentId.value = result.componentId
-    return result
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : String(err)
-  } finally {
-    componentInspecting.value = false
-  }
-}
-
-async function highlightComponent(componentId: string) {
-  const client = getRpcClient()
-  if (!client) return
-
-  await client
-    .command({
-      type: 'components:highlight',
-      appId: selectedAppId.value,
-      payload: { componentId },
-    })
-    .catch(() => {})
-}
-
-async function unhighlightComponent() {
-  const client = getRpcClient()
-  await client?.command({ type: 'components:unhighlight' }).catch(() => {})
-}
-
-async function scrollToSelectedComponent() {
-  const client = getRpcClient()
-  const componentId = selectedComponentId.value
-  if (!client || !componentId) return
-
-  const result = await client.command({
-    type: 'components:scrollTo',
-    appId: selectedAppId.value,
-    payload: { componentId },
-  })
-  assertCommandSucceeded(result, 'Unable to scroll to component')
-}
-
-async function inspectSelectedComponentDom() {
-  const client = getRpcClient()
-  const componentId = selectedComponentId.value
-  if (!client || !componentId) return
-
-  const result = await client.command({
-    type: 'components:inspectDom',
-    appId: selectedAppId.value,
-    payload: { componentId },
-  })
-  assertCommandSucceeded(result, 'Unable to inspect DOM')
-}
-
 async function getSelectedComponentRenderCode(): Promise<string | undefined> {
   const client = getRpcClient()
   const componentId = selectedComponentId.value
@@ -693,12 +584,6 @@ async function openFileInEditor(file: string) {
 
   const rpc = await getViteRpcClient()
   await callViteRpc(rpc, 'vite:core:open-in-editor', file)
-}
-
-async function cancelComponentInspection() {
-  const client = getRpcClient()
-  componentInspecting.value = false
-  await client?.command({ type: 'components:cancelInspect' })
 }
 
 /** uni-devtools：Vite RPC 已摘除（见 devtools-connection.ts），仅类型收窄保留调用形状。 */

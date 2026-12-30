@@ -342,7 +342,7 @@ describe('network: 探针网络采集器', () => {
       expect(rec.ok).toBe(true)
     })
 
-    it('downloadFile：method 恒 POST、无 requestBody、responseBody=tempFilePath、省略 responseSize', () => {
+    it('downloadFile：method 恒 GET、无 requestBody、responseBody=tempFilePath、省略 responseSize', () => {
       downloadHandler = (opts: any) => {
         opts.success({
           statusCode: 200,
@@ -360,7 +360,7 @@ describe('network: 探针网络采集器', () => {
       expect(ret).toEqual({ downloadTaskId: 'd-1' })
       const rec = getNetworkRecords().records[0]
       expect(rec.type).toBe('download')
-      expect(rec.method).toBe('POST')
+      expect(rec.method).toBe('GET')
       expect(rec.requestBody).toBeUndefined()
       expect(rec.responseBody).toBe('/tmp/doc.pdf')
       expect(rec.responseSize).toBeUndefined()

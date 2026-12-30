@@ -82,7 +82,7 @@ export function shouldInjectAgentEntry(
 
 function isMainEntry(bareId: string): boolean {
   const inputDir = process.env.UNI_INPUT_DIR
-  if (!inputDir) return /(?:^|\/)src\/main\.[jt]s$/.test(bareId)
+  if (!inputDir) return /(?:^|[\\/])src[\\/]main\.[jt]s$/.test(bareId)
   const file = path.resolve(bareId)
   return ['main.js', 'main.ts'].some(
     (name) => file === path.resolve(inputDir, name),
@@ -127,7 +127,7 @@ export function isComponentModule(id: string): boolean {
  * 组件库发布的 `.vue` 源码也不该被改写。uni_modules 属于项目源码，照常插桩。
  */
 export function isDependencyModule(id: string): boolean {
-  return id.split('?')[0]!.includes('/node_modules/')
+  return /[\\/]node_modules[\\/]/.test(id.split('?')[0]!)
 }
 
 export interface InstrumentTransformOptions {

@@ -4,7 +4,6 @@ import Fuse from 'fuse.js'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { createVueDocumentationCommands } from '../constants/documentation'
-import { useDevtoolsClient } from './devtools-client'
 
 export interface DevtoolsCommand {
   id: string
@@ -27,7 +26,6 @@ export function useDevtoolsCommands(
   options: DevtoolsCommandsOptions,
 ): ComputedRef<DevtoolsCommand[]> {
   const router = useRouter()
-  const { inspectComponentInPage } = useDevtoolsClient()
 
   return computed(() => [
     // uni-devtools：不支持的 tab 已在 tab catalog 层隐藏，天然进不了命令面板。
@@ -47,17 +45,6 @@ export function useDevtoolsCommands(
         },
       ]
     }),
-    {
-      id: 'components:inspect',
-      title: 'Inspect Component',
-      description: 'Select a component from the page',
-      group: 'Actions',
-      icon: 'i-carbon-select-window',
-      keywords: ['locator', 'picker'],
-      action: async () => {
-        await inspectComponentInPage()
-      },
-    },
     {
       id: 'documentation:vue',
       title: 'Vue Documentation',

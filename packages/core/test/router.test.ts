@@ -67,6 +67,36 @@ describe('parsePagesJsonRoutes', () => {
     expect(routes[2].path).toBe('/packageA/detail')
   })
 
+  it('保留字符串中的 URL、注释样片段与尾随逗号样文本', () => {
+    const jsonc = `
+    {
+      // 注释里的 "引号" 与 https://example.com/comment
+      "pages": [
+        {
+          "path": "pages/index",
+          "style": {
+            "navigationBarTitleText": "https://example.com/a//b",
+            "note": "/* not a comment */",
+            "commaText": "a, }",
+            "bracketText": "b, ]",
+          },
+        },
+        /* 多行注释里的 https://example.com/block */
+        { "path": "pages/about", "style": { "note": "say \\"//not comment\\" and \\\\/*x*/" } },
+      ],
+    }
+    `
+    const routes = parsePagesJsonRoutes(jsonc)
+    expect(routes).toHaveLength(2)
+    expect(routes[0]!.meta).toMatchObject({
+      navigationBarTitleText: 'https://example.com/a//b',
+      note: '/* not a comment */',
+      commaText: 'a, }',
+      bracketText: 'b, ]',
+    })
+    expect(routes[1]!.meta?.note).toBe('say "//not comment" and \\/*x*/')
+  })
+
   it('异常输入返回空数组', () => {
     expect(parsePagesJsonRoutes('')).toEqual([])
     expect(parsePagesJsonRoutes('{ not valid json')).toEqual([])

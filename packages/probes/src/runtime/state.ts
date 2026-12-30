@@ -311,7 +311,7 @@ export function getComponentState(id: string): ComponentStateResult {
         mergedOptions?.props || typeObj?.props || getProps(vm)
       for (const key of Object.keys(rawData)) {
         if (key.startsWith('_') || key.startsWith('$')) continue
-        if (declaredProps && key in declaredProps) continue
+        if (isDeclaredProp(key, declaredProps)) continue
         if (computedOptions && key in computedOptions) continue
         try {
           const val = rawData[key]

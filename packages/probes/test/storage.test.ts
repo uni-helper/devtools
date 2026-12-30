@@ -543,7 +543,50 @@ describe('storage: 探针 Storage 收集能力（微信小程序）', () => {
     })
   })
 
-  describe('15. 运行时缺失防御', () => {
+  describe('15. 只读宿主属性防御', () => {
+    it('不可写且不可配置的方法跳过并告警而不抛错；只读可配置的方法通过 defineProperty 降级安装', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const origSync = vi.fn()
+      const origAsync = vi.fn()
+      const readonlyUni: Record<string, unknown> = {
+        removeStorage: vi.fn(),
+        clearStorage: vi.fn(),
+        removeStorageSync: vi.fn(),
+        clearStorageSync: vi.fn(),
+      }
+      Object.defineProperty(readonlyUni, 'setStorage', {
+        value: origAsync,
+        writable: false,
+        configurable: false,
+        enumerable: true,
+      })
+      Object.defineProperty(readonlyUni, 'setStorageSync', {
+        value: origSync,
+        writable: false,
+        configurable: true,
+        enumerable: true,
+      })
+
+      expect(() =>
+        installStorageWriteInterceptors({
+          getUni: () => readonlyUni,
+          getActiveInstance: () => mockActiveInstance,
+        }),
+      ).not.toThrow()
+
+      // 不可配置属性保持原函数并记录告警
+      expect(readonlyUni.setStorage).toBe(origAsync)
+      expect(warn).toHaveBeenCalled()
+
+      // 只读但可配置属性降级拦截生效
+      ;(readonlyUni.setStorageSync as Function)('k', 'v')
+      expect(origSync).toHaveBeenCalledWith('k', 'v')
+      expect(mockRpcCall).toHaveBeenCalledTimes(1)
+      warn.mockRestore()
+    })
+  })
+
+  describe('16. 运行时缺失防御', () => {
     it('uni 不存在时创建能力抛出明确异常', () => {
       delete (globalThis as any).uni
       expect(() => createStorageCapability()).toThrow(/uni.*available/i)

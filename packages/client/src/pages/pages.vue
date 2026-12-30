@@ -2,7 +2,7 @@
 import type { RouterRouteRecordSnapshot } from '@vue/devtools-kit'
 import { Dropdown } from 'floating-vue'
 import { Pane, Splitpanes } from 'splitpanes'
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useDevtoolsClient } from '../composables/devtools-client'
 
 interface RouteRow extends RouterRouteRecordSnapshot {
@@ -138,6 +138,10 @@ watch(routeInput, (value) => {
     matchedRoutes.value = await getMatchedRoutes(value)
     matching.value = false
   }, 180)
+})
+
+onUnmounted(() => {
+  if (matchTimer) clearTimeout(matchTimer)
 })
 
 async function navigate() {

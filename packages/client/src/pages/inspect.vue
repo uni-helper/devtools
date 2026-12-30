@@ -29,7 +29,7 @@ function reloadIframe() {
 
 function openInNewTab() {
   if (typeof window !== 'undefined') {
-    window.open(iframeSrc.value, '_blank')
+    window.open(iframeSrc.value, '_blank', 'noopener,noreferrer')
   }
 }
 </script>
@@ -51,6 +51,7 @@ function openInNewTab() {
           type="button"
           class="hover:text-base cursor-pointer transition-colors"
           title="刷新检查器"
+          aria-label="刷新检查器"
           @click="reloadIframe"
         >
           <i class="i-carbon-renew" />
@@ -59,6 +60,7 @@ function openInNewTab() {
           type="button"
           class="hover:text-base cursor-pointer transition-colors"
           title="在新标签页中打开"
+          aria-label="在新标签页中打开"
           @click="openInNewTab"
         >
           <i class="i-carbon-launch" />
@@ -67,6 +69,7 @@ function openInNewTab() {
           type="button"
           class="hover:text-base cursor-pointer transition-colors"
           title="关闭提示"
+          aria-label="关闭提示"
           @click="showBanner = false"
         >
           <i class="i-carbon-close" />

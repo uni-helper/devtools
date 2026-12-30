@@ -115,53 +115,6 @@ function isMacOS() {
         </template>
         to toggle Command Palette
       </div>
-
-      <template v-if="!isInChromePanel">
-        <div
-          class="cursor-default flex flex-wrap items-center justify-center gap-1 pb-8 text-3.5 op40"
-        >
-          Press
-          <template v-if="isMacOS()">
-            <kbd
-              class="rounded-1 border border-base bg-active px-1.5 py-0.5 font-[inherit]"
-            >
-              ⇧ Shift
-            </kbd>
-            <span>+</span>
-            <kbd
-              class="rounded-1 border border-base bg-active px-1.5 py-0.5 font-[inherit]"
-            >
-              ⌥ Option
-            </kbd>
-            <span>+</span>
-            <kbd
-              class="rounded-1 border border-base bg-active px-1.5 py-0.5 font-[inherit]"
-            >
-              D
-            </kbd>
-          </template>
-          <template v-else>
-            <kbd
-              class="rounded-1 border border-base bg-active px-1.5 py-0.5 font-[inherit]"
-            >
-              Shift
-            </kbd>
-            <span>+</span>
-            <kbd
-              class="rounded-1 border border-base bg-active px-1.5 py-0.5 font-[inherit]"
-            >
-              Alt
-            </kbd>
-            <span>+</span>
-            <kbd
-              class="rounded-1 border border-base bg-active px-1.5 py-0.5 font-[inherit]"
-            >
-              D
-            </kbd>
-          </template>
-          to toggle DevTools
-        </div>
-      </template>
     </div>
   </div>
 </template>

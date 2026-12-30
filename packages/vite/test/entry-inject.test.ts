@@ -6,6 +6,7 @@ import {
   AGENT_IMPORT_LINE,
   AGENT_IMPORT_MARKER,
   isComponentModule,
+  isDependencyModule,
   isVirtualComponentEntry,
   shouldInjectAgentEntry,
   transformAgentEntry,
@@ -27,6 +28,20 @@ describe('entry-inject: shouldInjectAgentEntry 命名谓词 (LESSONS #2)', () =>
     expect(shouldInjectAgentEntry('/project/src/pages/index.vue')).toBe(false)
     expect(shouldInjectAgentEntry('/project/src/main-sub.ts')).toBe(false)
     expect(shouldInjectAgentEntry('/project/src/utils/api.ts')).toBe(false)
+  })
+
+  it('Windows 反斜杠路径的主入口同样识别（无 UNI_INPUT_DIR）', () => {
+    const original = process.env.UNI_INPUT_DIR
+    delete process.env.UNI_INPUT_DIR
+    try {
+      expect(shouldInjectAgentEntry('C:\\project\\src\\main.ts')).toBe(true)
+      expect(shouldInjectAgentEntry('C:\\project\\src\\main.js')).toBe(true)
+      expect(shouldInjectAgentEntry('C:\\project\\src\\utils\\api.ts')).toBe(
+        false,
+      )
+    } finally {
+      if (original !== undefined) process.env.UNI_INPUT_DIR = original
+    }
   })
 
   it('带 query 的主入口不注入 (id 含 query 或显式 query 参数)', () => {
@@ -175,6 +190,19 @@ describe('entry-inject: isVirtualComponentEntry & isComponentModule 谓词', () 
     expect(isComponentModule('/project/src/comp.tsx')).toBe(true)
     expect(isComponentModule('/project/src/style.css')).toBe(false)
     expect(isComponentModule('/project/src/data.json')).toBe(false)
+  })
+
+  it('isDependencyModule 兼容 POSIX 与 Windows 路径分隔符', () => {
+    expect(isDependencyModule('/project/node_modules/lib/Button.vue')).toBe(
+      true,
+    )
+    expect(
+      isDependencyModule('C:\\project\\node_modules\\lib\\Button.vue'),
+    ).toBe(true)
+    expect(isDependencyModule('C:\\project\\src\\Button.vue')).toBe(false)
+    expect(isDependencyModule('C:\\project\\uni_modules\\Button.vue')).toBe(
+      false,
+    )
   })
 })
 

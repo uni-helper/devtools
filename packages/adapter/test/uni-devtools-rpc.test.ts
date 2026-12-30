@@ -39,7 +39,10 @@ interface ScriptedBackend extends ProbeBackend {
 }
 
 function createScriptedBackend(
-  opts: { failMethods?: ProbeMethod[] } = {},
+  opts: {
+    failMethods?: ProbeMethod[]
+    openInEditorResult?: { ok: boolean; error?: string }
+  } = {},
 ): ScriptedBackend {
   const calls: Array<{ method: ProbeMethod; args: unknown[] }> = []
   let treeCb: ((snapshot: unknown) => void) | undefined
@@ -75,6 +78,8 @@ function createScriptedBackend(
           return { routes: [{ path: '/a/b', name: 'a/b' }] }
         case 'get-router-info':
           return { currentRoute: { path: '/a/b' }, stack: [] }
+        case 'open-in-editor':
+          return opts.openInEditorResult ?? { ok: true }
         default:
           return {}
       }
@@ -309,16 +314,71 @@ describe('协议语义（注入脚本化数据源，无需 mock devframe/client�
     client.dispose()
   })
 
-  it('router:snapshot 走共享回落逻辑（registered-routes + router-info）', async () => {
+  it('components:openInEditor 透传探针 ok:false 错误', async () => {
+    const be = createScriptedBackend({
+      openInEditorResult: { ok: false, error: 'Editor not configured' },
+    })
+    const client = connectUniRpcClient({ backend: be })
+    const res = (await client.command({
+      type: 'components:openInEditor',
+      payload: { file: '/project/src/App.vue' },
+    })) as { status: number; error?: string }
+
+    expect(res).toEqual({ status: 0, error: 'Editor not configured' })
+    client.dispose()
+  })
+
+  it('components:openInEditor 成功时返回 status:1', async () => {
+    const be = createScriptedBackend({
+      openInEditorResult: { ok: true },
+    })
+    const client = connectUniRpcClient({ backend: be })
+    const res = (await client.command({
+      type: 'components:openInEditor',
+      payload: { file: '/project/src/App.vue' },
+    })) as { status: number }
+
+    expect(res).toEqual({ status: 1 })
+    client.dispose()
+  })
+
+  it('router:snapshot 走共享回落逻辑并回填 currentRoute.matched', async () => {
     const be = createScriptedBackend()
     const client = connectUniRpcClient({ backend: be })
     const res = (await client.query({ type: 'router:snapshot' })) as {
-      currentRoute: { path: string; name: string }
+      currentRoute: {
+        path: string
+        name: string
+        matched?: Array<{ path: string; name?: string }>
+      }
       routes: Array<{ path: string }>
     }
 
-    expect(res.currentRoute).toMatchObject({ path: '/a/b', name: 'a/b' })
+    expect(res.currentRoute).toMatchObject({
+      path: '/a/b',
+      name: 'a/b',
+      matched: [{ path: '/a/b', name: 'a/b' }],
+    })
     expect(res.routes).toEqual([{ path: '/a/b', name: 'a/b' }])
+    client.dispose()
+  })
+
+  it('router:matchedRoutes 忽略 query 与 hash 进行路径匹配', async () => {
+    const be = createScriptedBackend()
+    const client = connectUniRpcClient({ backend: be })
+
+    const withQuery = (await client.query({
+      type: 'router:matchedRoutes',
+      payload: { path: '/a/b?id=1&from=home' },
+    })) as { routes: Array<{ path: string; name?: string }> }
+    expect(withQuery.routes).toEqual([{ path: '/a/b', name: 'a/b' }])
+
+    const withHash = (await client.query({
+      type: 'router:matchedRoutes',
+      payload: { path: '/a/b#section' },
+    })) as { routes: Array<{ path: string; name?: string }> }
+    expect(withHash.routes).toEqual([{ path: '/a/b', name: 'a/b' }])
+
     client.dispose()
   })
 })

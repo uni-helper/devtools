@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   clearInstanceRegistry,
   collectComponentTree,
+  getComponentDisplayName,
   getRegisteredInstance,
   getVueRuntimeVersion,
 } from '../src/runtime/tree'
@@ -164,6 +165,19 @@ describe('collectComponentTree', () => {
     // 死实例不进入实例注册表（状态读写不能命中已销毁实例）
     expect(getRegisteredInstance('pages/index#5')).toBeUndefined()
     expect(getRegisteredInstance('pages/index#12')).toBe(aliveChild)
+  })
+})
+
+describe('getComponentDisplayName', () => {
+  it('Windows 反斜杠 __file/filePath 路径提取 basename 作为显示名', () => {
+    expect(
+      getComponentDisplayName({ __file: 'components\\Card\\Index.vue' }),
+    ).toBe('Index')
+    expect(
+      getComponentDisplayName({
+        filePath: 'C:\\project\\src\\pages\\Home.vue',
+      }),
+    ).toBe('Home')
   })
 })
 

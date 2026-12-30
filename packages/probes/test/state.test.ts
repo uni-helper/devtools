@@ -566,6 +566,22 @@ describe('state: Options API 的 inject 进 Injected 分区', () => {
 
     expect(getComponentState('no-inject').injected).toBeUndefined()
   })
+
+  it('$data 按数组语法 props 正确去重，且不误过滤 length 等数组原型键', () => {
+    const vm = {
+      $: {
+        uid: 'array-props',
+        type: { name: 'ArrayProps', props: ['title'] },
+        props: { title: 'hello' },
+        data: { title: 'hello', length: 3, count: 1 },
+      },
+    }
+    extractComponentNode(vm, 0, 10, new Set(), '')
+
+    const res = getComponentState('array-props')
+    expect(res.props).toEqual({ title: 'hello' })
+    expect(res.data).toEqual({ length: 3, count: 1 })
+  })
 })
 
 describe('state: 面板编辑落在 Map / Set 上', () => {

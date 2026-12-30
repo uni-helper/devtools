@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 const require = createRequire(import.meta.url)
 const entryLoader = require('../entry-loader.cjs')
 
-const { shouldInjectAgentEntry, INJECT_MARKER, buildInjectCode } = entryLoader
+const { shouldInjectAgentEntry, INJECT_MARKER } = entryLoader
 
 describe('entry-loader: shouldInjectAgentEntry 命名谓词 (LESSONS #2)', () => {
   it('带 query 的模块不注入 (防 uni 页面入口重写导致重复/错误注入)', () => {

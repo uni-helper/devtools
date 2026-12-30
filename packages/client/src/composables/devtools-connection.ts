@@ -1,6 +1,7 @@
 // uni-devtools 移植：主连接换成适配器（devframe WS RPC ↔ kit 协议），
 // Vite RPC（仅 openInEditor 用）以 stub 摘除——capabilities.openInEditor=false
 // 使官方 UI 自动隐藏该入口。见 @uni-helper/devtools-adapter 的 uni-devtools-rpc.ts。
+import type { UniNetworkApi } from '@uni-helper/devtools-adapter'
 import { connectUniRpcClient } from '@uni-helper/devtools-adapter'
 import { isMockPanelUrl } from '@uni-helper/devtools-shared/utils/mock-flag'
 import type {
@@ -35,12 +36,16 @@ export function createDevtoolsConnection(options: DevtoolsConnectionOptions) {
   const error = ref<string>()
   const frames = shallowRef<DevtoolsExtensionFrameDescriptor[]>([])
   const activeFrameId = ref<number>()
+  const uniNetwork = shallowRef<UniNetworkApi | undefined>()
 
   function getRpcClient(): DevtoolsRpcClient | undefined {
     if (rpcClient) return rpcClient
 
     try {
       rpcClient = connectUniRpcClient({ mock: isMockPanelUrl() })
+      uniNetwork.value = (
+        rpcClient as DevtoolsRpcClient & { uniNetwork?: UniNetworkApi }
+      ).uniNetwork
       attachFrameController(rpcClient)
       if (rpcClient.onConnectionChanged) {
         let hasEverConnected = false
@@ -181,6 +186,7 @@ export function createDevtoolsConnection(options: DevtoolsConnectionOptions) {
     connectionDisposer = undefined
     rpcClient?.dispose()
     rpcClient = undefined
+    uniNetwork.value = undefined
     clearConnectionHealthTimer()
   }
 
@@ -226,6 +232,7 @@ export function createDevtoolsConnection(options: DevtoolsConnectionOptions) {
     error,
     frames,
     activeFrameId,
+    uniNetwork,
     getRpcClient,
     getViteRpcClient,
     selectFrame,

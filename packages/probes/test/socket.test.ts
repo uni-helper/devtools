@@ -243,4 +243,26 @@ describe('探针 socket 通道', () => {
     expect(sent.at(-1)).toBe(MAX_PENDING_FRAMES + 19)
     handle.dispose()
   })
+
+  it('发送不可序列化载荷时记录告警而不抛错，不影响后续帧发送', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const host = createHost()
+    const handle = createUniSocketChannel({
+      adapter: host.adapter,
+      wsUrl: 'ws://test/agent',
+    })
+    host.sockets[0]!.handlers.open?.()
+
+    const cycle: Record<string, unknown> = {}
+    cycle.self = cycle
+
+    expect(() => handle.channel.post(cycle)).not.toThrow()
+    expect(warn).toHaveBeenCalled()
+
+    handle.channel.post({ ok: true })
+    expect(host.sockets[0]!.sent.map((raw) => JSON.parse(raw))).toEqual([
+      { ok: true },
+    ])
+    handle.dispose()
+  })
 })

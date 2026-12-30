@@ -87,6 +87,7 @@ interface PluginState {
   ready: Promise<{ panelUrl: string; wsUrl: string } | null>
   devToken: string
   started: boolean
+  close: () => Promise<void>
 }
 
 let globalState: PluginState | null = null
@@ -149,12 +150,21 @@ async function startSidecar(
     inputDir: process.env.UNI_INPUT_DIR,
   })
 
-  globalState = {
+  let closePromise: Promise<void> | undefined
+  const state: PluginState = {
     ready: server.ready,
     devToken: server.devToken,
     started: true,
+    close: () => {
+      closePromise ??= (async () => {
+        await server.close?.()
+        if (globalState === state) globalState = null
+      })()
+      return closePromise
+    },
   }
-  return globalState
+  globalState = state
+  return state
 }
 
 /**
@@ -167,8 +177,9 @@ export function uniDevtoolsWebpack(
   options: UniDevtoolsWebpackOptions = {},
 ): any {
   try {
-    // 生产构建零注入、零挂载
-    if (process.env.NODE_ENV === 'production') return chainableConfig
+    // 仅开发模式注入：与 Vite 插件白名单一致，避免 staging/test 等模式
+    // 误注入探针与拉起 sidecar
+    if (process.env.NODE_ENV !== 'development') return chainableConfig
 
     const cliContext = ensureCliContext()
 
@@ -213,6 +224,14 @@ export function uniDevtoolsWebpack(
                 await state.ready
               },
             )
+          }
+          if (compiler.hooks?.done?.tapPromise) {
+            compiler.hooks.done.tapPromise('UniDevtoolsWebpack', async () => {
+              // 单次构建（非 watch）结束即关闭 sidecar，避免端口与进程残留
+              if (compiler.watchMode) return
+              const state = await statePromise
+              await state.close()
+            })
           }
         }
       },

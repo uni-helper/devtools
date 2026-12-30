@@ -1,7 +1,7 @@
 import process from 'node:process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, resolve } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineDevframe, defineRpcFunction } from 'devframe'
 import { launchEditor } from 'devframe/utils/launch-editor'
@@ -124,14 +124,97 @@ function getPackageMeta(): { name: string; version: string } {
   }
 }
 
+/**
+ * 剥离 JSONC 中的注释，且不触碰字符串字面量内部。
+ *
+ * 不能用全局正则：pages.json 的标题、URL、规则里常见 `//` 与 `/*` 片段，
+ * 正则会把字符串截断，JSON.parse 失败后整个路由表退化成空数组。
+ */
+function stripJsonComments(input: string): string {
+  let out = ''
+  let i = 0
+  let inString = false
+  while (i < input.length) {
+    const ch = input[i]!
+    if (inString) {
+      out += ch
+      if (ch === '\\' && i + 1 < input.length) {
+        out += input[++i]!
+      } else if (ch === '"') {
+        inString = false
+      }
+      i++
+      continue
+    }
+    if (ch === '"') {
+      inString = true
+      out += ch
+      i++
+      continue
+    }
+    if (ch === '/' && input[i + 1] === '/') {
+      i += 2
+      while (i < input.length && input[i] !== '\n' && input[i] !== '\r') i++
+      continue
+    }
+    if (ch === '/' && input[i + 1] === '*') {
+      i += 2
+      while (i < input.length && !(input[i] === '*' && input[i + 1] === '/'))
+        i++
+      i += 2
+      continue
+    }
+    out += ch
+    i++
+  }
+  return out
+}
+
+/**
+ * 移除 JSON 对象/数组末尾的尾随逗号，且不触碰字符串字面量内部
+ * （例如 `"text": "a, }"` 必须原样保留）。
+ */
+function stripTrailingCommas(input: string): string {
+  let out = ''
+  let i = 0
+  let inString = false
+  while (i < input.length) {
+    const ch = input[i]!
+    if (inString) {
+      out += ch
+      if (ch === '\\' && i + 1 < input.length) {
+        out += input[++i]!
+      } else if (ch === '"') {
+        inString = false
+      }
+      i++
+      continue
+    }
+    if (ch === '"') {
+      inString = true
+      out += ch
+      i++
+      continue
+    }
+    if (ch === ',') {
+      let j = i + 1
+      while (j < input.length && /\s/.test(input[j]!)) j++
+      if (input[j] === '}' || input[j] === ']') {
+        i++
+        continue
+      }
+    }
+    out += ch
+    i++
+  }
+  return out
+}
+
 export function parsePagesJsonRoutes(
   pagesJsonContent: string,
 ): RegisteredRouteRecord[] {
   try {
-    const stripped = pagesJsonContent
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/\/\/.*/g, '')
-      .replace(/,\s*([}\]])/g, '$1')
+    const stripped = stripTrailingCommas(stripJsonComments(pagesJsonContent))
     const data = JSON.parse(stripped)
     const routes: RegisteredRouteRecord[] = []
 
@@ -759,7 +842,31 @@ export function createUniDevtoolsDevframe(
   })
 }
 
-async function openInEditor(
+const EDITOR_MISSING_MESSAGE =
+  'Editor not configured. To use "Open in Editor":\n\n' +
+  '• VS Code: Run "Shell Command: Install \'code\' command in PATH"\n' +
+  '• Or set LAUNCH_EDITOR environment variable (e.g., export LAUNCH_EDITOR=code)\n' +
+  '• Supported editors: code, cursor, webstorm, subl, atom, etc.\n\n' +
+  'Learn more: https://github.com/yyx990803/launch-editor#usage'
+
+function isCommandAvailable(command: string): boolean {
+  if (command.includes('/') || command.includes('\\'))
+    return existsSync(command)
+  const dirs = (process.env.PATH ?? '').split(delimiter).filter(Boolean)
+  const extensions =
+    process.platform === 'win32'
+      ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT;.COM')
+          .split(';')
+          .filter(Boolean)
+      : []
+  return dirs.some((dir) =>
+    [command, ...extensions.map((ext) => command + ext)].some((name) =>
+      existsSync(join(dir, name)),
+    ),
+  )
+}
+
+export async function openInEditor(
   args: OpenInEditorParams,
 ): Promise<OpenInEditorResult> {
   let rawFile = args.file
@@ -781,30 +888,24 @@ async function openInEditor(
     )
   }
 
-  return await new Promise<OpenInEditorResult>((resolveResult) => {
-    ;(
-      launchEditor as (
-        target: string,
-        editor?: string,
-        cb?: (fileName: string, errorMsg?: string) => void,
-      ) => void
-    )(resolvedFile + suffix, undefined, (_fileName, errorMsg) => {
-      if (!errorMsg) {
-        resolveResult({ ok: true })
-        return
-      }
-      const editorMissing =
-        errorMsg.includes('ENOENT') || errorMsg.includes('not found')
-      resolveResult({
-        ok: false,
-        error: editorMissing
-          ? 'Editor not configured. To use "Open in Editor":\n\n' +
-            '• VS Code: Run "Shell Command: Install \'code\' command in PATH"\n' +
-            '• Or set LAUNCH_EDITOR environment variable (e.g., export LAUNCH_EDITOR=code)\n' +
-            '• Supported editors: code, cursor, webstorm, subl, atom, etc.\n\n' +
-            'Learn more: https://github.com/yyx990803/launch-editor#usage'
-          : errorMsg,
-      })
-    })
-  })
+  if (!existsSync(resolvedFile)) {
+    return { ok: false, error: `File does not exist: ${resolvedFile}` }
+  }
+
+  const configuredEditor = process.env.LAUNCH_EDITOR?.trim()
+  if (configuredEditor && !isCommandAvailable(configuredEditor)) {
+    return { ok: false, error: EDITOR_MISSING_MESSAGE }
+  }
+
+  try {
+    // devframe/utils/launch-editor 是 fire-and-forget 的同步封装（不透传回调，
+    // 成功时也不回调），不能等回调再 resolve；发起启动后直接返回即可。
+    launchEditor(resolvedFile + suffix)
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    }
+  }
+  return { ok: true }
 }
