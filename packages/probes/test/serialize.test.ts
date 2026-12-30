@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { reviveTaggedValues } from '@uni-helper/devtools-shared/utils/tagged-value'
-import { ensureJsonSafe } from '../src/runtime/serialize'
+import { ensureJsonSafe, toSafeJsonValue } from '../src/runtime/serialize'
 
 describe('状态序列化：Map / Set 不再丢内容', () => {
   it('Map / Set 编码后过 JSON 不丢数据，面板侧能还原', () => {
@@ -43,5 +43,37 @@ describe('状态序列化：Map / Set 不再丢内容', () => {
 
     expect(revived.get('fn')).toBe('<unserializable>')
     expect(revived.get('n')).toBe(1)
+  })
+
+  it('非循环共享引用（DAG）在所有分支都完整保留，真实循环引用才标 <circular-reference>', () => {
+    const shared = { id: 1, name: 'Alice' }
+    const dag = { author: shared, assignee: shared, list: [shared, shared] }
+    expect(toSafeJsonValue(dag)).toEqual({
+      author: { id: 1, name: 'Alice' },
+      assignee: { id: 1, name: 'Alice' },
+      list: [
+        { id: 1, name: 'Alice' },
+        { id: 1, name: 'Alice' },
+      ],
+    })
+
+    const cycle: Record<string, unknown> = { id: 2 }
+    cycle.self = cycle
+    expect(toSafeJsonValue(cycle)).toEqual({
+      id: 2,
+      self: '<circular-reference>',
+    })
+  })
+
+  it('无效 Date 序列化为 Invalid Date，不抛 RangeError', () => {
+    expect(
+      toSafeJsonValue({
+        bad: new Date('invalid'),
+        good: new Date('2026-01-01T00:00:00.000Z'),
+      }),
+    ).toEqual({
+      bad: 'Invalid Date',
+      good: '2026-01-01T00:00:00.000Z',
+    })
   })
 })

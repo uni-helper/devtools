@@ -423,32 +423,52 @@ export function installStorageWriteInterceptors(deps?: StorageDeps): void {
     'clearStorageSync',
   ] as const
 
-  for (const name of asyncMethods) {
+  // 与 network.ts 一致：真机宿主上的 uni/wx 方法属性可能只读或不可配置，
+  // 必须先在 wrapper 上打标，再做赋值校验 + defineProperty 降级，绝不能抛错
+  // 炸毁 initAgentPipeline。
+  const patchMethod = (name: string, wrap: (orig: Function) => Function) => {
     const orig = uniObj[name]
-    if (typeof orig === 'function') {
-      if (!orig[INTERCEPTED_FLAG]) {
-        uniObj[name] = wrapAsyncStorageMethod(orig)
-        uniObj[name][INTERCEPTED_FLAG] = true
-      }
-    } else {
+    if (typeof orig !== 'function') {
       console.warn(
         `[uni-devtools:storage] ${name} is not a function on uni, skipping`,
       )
+      return
+    }
+    if (orig[INTERCEPTED_FLAG]) return
+
+    const wrapper = wrap(orig) as Function & Record<string, unknown>
+    wrapper[INTERCEPTED_FLAG] = true
+
+    let installed = false
+    try {
+      uniObj[name] = wrapper
+      installed = uniObj[name] === wrapper
+    } catch {
+      installed = false
+    }
+
+    if (!installed) {
+      try {
+        Object.defineProperty(uniObj, name, {
+          configurable: true,
+          writable: true,
+          enumerable: true,
+          value: wrapper,
+        })
+      } catch {
+        console.warn(
+          `[uni-devtools:storage] Cannot intercept uni.${name}: property is read-only/non-configurable`,
+        )
+      }
     }
   }
 
+  for (const name of asyncMethods) {
+    patchMethod(name, wrapAsyncStorageMethod)
+  }
+
   for (const name of syncMethods) {
-    const orig = uniObj[name]
-    if (typeof orig === 'function') {
-      if (!orig[INTERCEPTED_FLAG]) {
-        uniObj[name] = wrapSyncStorageMethod(orig)
-        uniObj[name][INTERCEPTED_FLAG] = true
-      }
-    } else {
-      console.warn(
-        `[uni-devtools:storage] ${name} is not a function on uni, skipping`,
-      )
-    }
+    patchMethod(name, wrapSyncStorageMethod)
   }
 }
 

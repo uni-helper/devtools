@@ -12,6 +12,8 @@ import type {
   UpdateVuexStateParams,
 } from '@uni-helper/devtools-shared'
 import { readPathChild, writeCollectionEntry } from './collection-path.ts'
+import { deleteReactive, setReactive } from './instance.ts'
+import { toSafeJsonValue } from './serialize.ts'
 
 declare const getApp: any
 declare const Vue: any
@@ -23,31 +25,45 @@ declare const Vue: any
 export function findVuexStore(): any | undefined {
   try {
     const app = typeof getApp === 'function' ? getApp() : undefined
+    const globalVue = (globalThis as { Vue?: any }).Vue
     return (
       app?.$vm?.$store ??
       app?.$store ??
       (typeof Vue !== 'undefined'
         ? (Vue as any).prototype?.$store
         : undefined) ??
-      // 补充降级：从 window.Vue 读取（修复 CR N2）
-      (typeof window !== 'undefined' && (window as any).Vue?.prototype?.$store)
+      globalVue?.prototype?.$store
     )
   } catch {
     return undefined
   }
 }
 
+function resolveVuexReactiveVm(store?: any): any {
+  if (store?._vm) return store._vm
+  const ctor =
+    typeof Vue !== 'undefined' ? Vue : (globalThis as { Vue?: any }).Vue
+  return ctor ? { $options: { _base: ctor } } : undefined
+}
+
+function serializeStateRecord(raw: unknown): Record<string, unknown> {
+  const safe = toSafeJsonValue(raw)
+  return safe && typeof safe === 'object' && !Array.isArray(safe)
+    ? (safe as Record<string, unknown>)
+    : {}
+}
+
 /**
- * 提取 root store 的 getters（带错误隔离）
+ * 提取 root store 的 getters（带错误隔离与安全序列化）
  */
 export function extractGetters(store: any): Record<string, unknown> {
   const getters: Record<string, unknown> = {}
   try {
     for (const key in store.getters) {
       try {
-        getters[key] = store.getters[key]
+        getters[key] = toSafeJsonValue(store.getters[key])
       } catch (e: any) {
-        getters[key] = `<error: ${e.message || 'unknown'}>`
+        getters[key] = `<error: ${e?.message || 'unknown'}>`
       }
     }
   } catch {
@@ -72,9 +88,9 @@ export function extractModuleGetters(
       if (key.startsWith(prefix)) {
         const getterName = key.slice(prefix.length)
         try {
-          getters[getterName] = store.getters[key]
+          getters[getterName] = toSafeJsonValue(store.getters[key])
         } catch (e: any) {
-          getters[getterName] = `<error: ${e.message || 'unknown'}>`
+          getters[getterName] = `<error: ${e?.message || 'unknown'}>`
         }
       }
     }
@@ -158,42 +174,46 @@ export function setValueByPath(
   path: string[],
   value: unknown,
   remove = false,
+  vm?: any,
 ): void {
   if (path.length === 0) return
 
-  const lastKey = path[path.length - 1]
+  const reactiveVm = vm ?? resolveVuexReactiveVm()
+  const lastKey = path[path.length - 1]!
   let target = obj
 
-  // 遍历到倒数第二层
+  // 遍历到倒数第二层；每一段都要校验可导航，避免 Map 中取到原始值后崩溃
   for (let i = 0; i < path.length - 1; i++) {
-    const key = path[i]
+    if (target == null || typeof target !== 'object') {
+      throw new Error(
+        `[updateVuexState] Path "${path.slice(0, i + 1).join('.')}" is not navigable`,
+      )
+    }
+    const key = path[i]!
     if (target instanceof Map) {
       target = readPathChild(target, key)
       continue
     }
     if (!(key in target)) {
-      target[key] = {}
+      setReactive(reactiveVm, target, key, {})
     }
     target = target[key]
   }
 
+  if (target == null || typeof target !== 'object') {
+    throw new Error(
+      `[updateVuexState] Path "${path.join('.')}" is not navigable`,
+    )
+  }
+
   if (writeCollectionEntry(target, lastKey, value, remove)) return
 
-  // 删除或设置值
+  // 走 instance.ts 的响应式写删：Webpack 模块化环境下无全局 Vue 也能通过
+  // store._vm.$options._base 调到 Vue.set / Vue.delete，数组删除走 splice
   if (remove) {
-    // 修复 CR M2-A：支持删除操作
-    if (typeof Vue !== 'undefined' && (Vue as any).delete) {
-      ;(Vue as any).delete(target, lastKey)
-    } else {
-      delete target[lastKey]
-    }
+    deleteReactive(reactiveVm, target, lastKey)
   } else {
-    // 使用 Vue.set 确保响应式更新
-    if (typeof Vue !== 'undefined' && (Vue as any).set) {
-      ;(Vue as any).set(target, lastKey, value)
-    } else {
-      target[lastKey] = value
-    }
+    setReactive(reactiveVm, target, lastKey, value)
   }
 }
 
@@ -208,10 +228,10 @@ export function getVuexStores(): VuexStateResult[] {
   const results: VuexStateResult[] = []
 
   try {
-    // Root store
+    // Root store（统一走 toSafeJsonValue，兜住循环引用/BigInt 并编码 Map/Set）
     results.push({
       id: '_root',
-      state: store.state || {},
+      state: serializeStateRecord(store.state || {}),
       getters: extractGetters(store),
       namespaced: false,
     })
@@ -221,7 +241,7 @@ export function getVuexStores(): VuexStateResult[] {
     for (const mod of modules) {
       results.push({
         id: mod.path,
-        state: mod.state, // 已经是响应式状态
+        state: serializeStateRecord(mod.state),
         getters: extractModuleGetters(store, mod.path),
         namespaced: mod.namespaced,
       })
@@ -246,11 +266,12 @@ export function updateVuexState(params: UpdateVuexStateParams): {
   }
 
   const { id, path, value, remove } = params
+  const reactiveVm = resolveVuexReactiveVm(store)
 
   // 应用变更的函数
   const applyChange = () => {
     const target = id === '_root' ? store.state : getModuleState(store, id)
-    setValueByPath(target, [...path], value, remove)
+    setValueByPath(target, [...path], value, remove, reactiveVm)
   }
 
   // 优先使用 _withCommit 绕过严格模式

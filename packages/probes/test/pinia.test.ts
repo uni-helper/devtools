@@ -64,6 +64,37 @@ describe('getPiniaStores / getPiniaState', () => {
     expect(res.getters).not.toHaveProperty('$id')
   })
 
+  it('单个 getter 抛错只隔离该项，其余 state/getters 正常返回且每个 getter 只求值一次', () => {
+    let evalCount = 0
+    const store: Record<string, unknown> = {
+      $state: { count: 3 },
+      count: 3,
+      actionFn: () => 42,
+    }
+    Object.defineProperty(store, 'brokenGetter', {
+      enumerable: true,
+      get() {
+        throw new Error('user is null')
+      },
+    })
+    Object.defineProperty(store, 'countedGetter', {
+      enumerable: true,
+      get() {
+        evalCount++
+        return 6
+      },
+    })
+    setupStores({ auth: store })
+
+    const res = getPiniaState('auth')
+    expect(res.state).toEqual({ count: 3 })
+    expect(res.getters).toEqual({
+      brokenGetter: '<unserializable>',
+      countedGetter: 6,
+    })
+    expect(evalCount).toBe(1)
+  })
+
   it('store 不存在如实报错', () => {
     setupStores({})
     expect(() => getPiniaState('ghost')).toThrow(/not found/)

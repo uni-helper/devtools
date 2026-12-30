@@ -81,13 +81,16 @@ export function getPiniaStores(): PiniaStoresResult {
   return { stores }
 }
 
-/** getters 候选：store 自身可枚举键，排除 $state 覆盖键与内建/私有前缀 */
+/**
+ * getters 候选：store 自身可枚举键，排除 $state 覆盖键与内建/私有前缀。
+ * 不在这里读 `store[key]`：访问 getter 会立刻求值，抛错时会炸掉整个快照且
+ * 正常 getter 会被重复求值两次；函数过滤放在下方 try/catch 内一次完成。
+ */
 function collectGetterKeys(store: any, stateKeys: Set<string>): string[] {
   const out: string[] = []
   for (const key of Object.keys(store)) {
     if (key.startsWith('$') || key.startsWith('_') || stateKeys.has(key))
       continue
-    if (typeof store[key] === 'function') continue
     out.push(key)
   }
   return out

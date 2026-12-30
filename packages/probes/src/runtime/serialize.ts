@@ -143,10 +143,13 @@ export function readComputedSource(val: unknown): string | undefined {
 /**
  * 递归清洗非纯 JSON 可序列化数据，消除循环引用与特殊对象
  */
+const MAX_SAFE_JSON_NODES = 2000
+
 export function toSafeJsonValue(
   val: unknown,
   depth = 0,
   seen = new WeakSet<object>(),
+  budget: { remaining: number } = { remaining: MAX_SAFE_JSON_NODES },
 ): unknown {
   if (val === null || val === undefined) {
     return val
@@ -170,17 +173,8 @@ export function toSafeJsonValue(
   }
 
   if (typeof val === 'object') {
-    if (seen.has(val as object)) {
-      return '<circular-reference>'
-    }
-    seen.add(val as object)
-
-    if (Array.isArray(val)) {
-      return val.map((item) => toSafeJsonValue(item, depth + 1, seen))
-    }
-
     if (val instanceof Date) {
-      return val.toISOString()
+      return Number.isNaN(val.getTime()) ? 'Invalid Date' : val.toISOString()
     }
 
     if (val instanceof RegExp) {
@@ -191,39 +185,60 @@ export function toSafeJsonValue(
       return { name: val.name, message: val.message }
     }
 
-    // Map / Set 的内容不在自有属性上，按普通对象遍历只剩 {}；编码成带标记的
-    // 对象，面板侧还原后按原生 Map / Set 展示（见 shared/utils/tagged-value）
-    if (val instanceof Map) {
-      return tagMap(
-        [...val.entries()].map(([key, item]) => [
-          toSafeJsonValue(key, depth + 1, seen),
-          toSafeJsonValue(item, depth + 1, seen),
-        ]),
-      )
+    // seen 仅记录当前祖先栈：回溯时删除节点，防止共享引用 DAG 被误判为循环引用；
+    // 配合节点预算上限，避免极端 DAG 展开导致包体爆炸。
+    if (seen.has(val as object)) {
+      return '<circular-reference>'
     }
-
-    if (val instanceof Set) {
-      return tagSet(
-        [...val].map((item) => toSafeJsonValue(item, depth + 1, seen)),
-      )
+    if (budget.remaining <= 0) {
+      return '<max-nodes-reached>'
     }
+    budget.remaining--
+    seen.add(val as object)
 
-    const out: Record<string, unknown> = {}
-    for (const key of Object.keys(val)) {
-      if (key.startsWith('_') || key.startsWith('$')) {
-        continue
+    try {
+      if (Array.isArray(val)) {
+        return val.map((item) => toSafeJsonValue(item, depth + 1, seen, budget))
       }
-      try {
-        const propVal = (val as any)[key]
-        if (typeof propVal === 'function') {
+
+      // Map / Set 的内容不在自有属性上，按普通对象遍历只剩 {}；编码成带标记的
+      // 对象，面板侧还原后按原生 Map / Set 展示（见 shared/utils/tagged-value）
+      if (val instanceof Map) {
+        return tagMap(
+          [...val.entries()].map(([key, item]) => [
+            toSafeJsonValue(key, depth + 1, seen, budget),
+            toSafeJsonValue(item, depth + 1, seen, budget),
+          ]),
+        )
+      }
+
+      if (val instanceof Set) {
+        return tagSet(
+          [...val].map((item) =>
+            toSafeJsonValue(item, depth + 1, seen, budget),
+          ),
+        )
+      }
+
+      const out: Record<string, unknown> = {}
+      for (const key of Object.keys(val)) {
+        if (key.startsWith('_') || key.startsWith('$')) {
           continue
         }
-        out[key] = toSafeJsonValue(propVal, depth + 1, seen)
-      } catch {
-        out[key] = '<unserializable>'
+        try {
+          const propVal = (val as any)[key]
+          if (typeof propVal === 'function') {
+            continue
+          }
+          out[key] = toSafeJsonValue(propVal, depth + 1, seen, budget)
+        } catch {
+          out[key] = '<unserializable>'
+        }
       }
+      return out
+    } finally {
+      seen.delete(val as object)
     }
-    return out
   }
 
   return '<unserializable>'
