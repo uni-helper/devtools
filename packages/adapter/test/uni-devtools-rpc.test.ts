@@ -39,7 +39,10 @@ interface ScriptedBackend extends ProbeBackend {
 }
 
 function createScriptedBackend(
-  opts: { failMethods?: ProbeMethod[] } = {},
+  opts: {
+    failMethods?: ProbeMethod[]
+    openInEditorResult?: { ok: boolean; error?: string }
+  } = {},
 ): ScriptedBackend {
   const calls: Array<{ method: ProbeMethod; args: unknown[] }> = []
   let treeCb: ((snapshot: unknown) => void) | undefined
@@ -75,6 +78,8 @@ function createScriptedBackend(
           return { routes: [{ path: '/a/b', name: 'a/b' }] }
         case 'get-router-info':
           return { currentRoute: { path: '/a/b' }, stack: [] }
+        case 'open-in-editor':
+          return opts.openInEditorResult ?? { ok: true }
         default:
           return {}
       }
@@ -306,6 +311,34 @@ describe('协议语义（注入脚本化数据源，无需 mock devframe/client�
     expect(be.calls.some((c) => c.method === 'get-component-tree')).toBe(true)
     expect(warnSpy).toHaveBeenCalled()
     warnSpy.mockRestore()
+    client.dispose()
+  })
+
+  it('components:openInEditor 透传探针 ok:false 错误', async () => {
+    const be = createScriptedBackend({
+      openInEditorResult: { ok: false, error: 'Editor not configured' },
+    })
+    const client = connectUniRpcClient({ backend: be })
+    const res = (await client.command({
+      type: 'components:openInEditor',
+      payload: { file: '/project/src/App.vue' },
+    })) as { status: number; error?: string }
+
+    expect(res).toEqual({ status: 0, error: 'Editor not configured' })
+    client.dispose()
+  })
+
+  it('components:openInEditor 成功时返回 status:1', async () => {
+    const be = createScriptedBackend({
+      openInEditorResult: { ok: true },
+    })
+    const client = connectUniRpcClient({ backend: be })
+    const res = (await client.command({
+      type: 'components:openInEditor',
+      payload: { file: '/project/src/App.vue' },
+    })) as { status: number }
+
+    expect(res).toEqual({ status: 1 })
     client.dispose()
   })
 

@@ -1031,7 +1031,12 @@ export function connectUniRpcClient(
         const payload = request.payload as { file?: string }
         if (!payload?.file) return { status: 0, error: '缺少文件路径' }
         try {
-          await callUni(DEVFRAME_RPC.openInEditor, { file: payload.file })
+          const res = await callUni<{ ok: boolean; error?: string }>(
+            DEVFRAME_RPC.openInEditor,
+            { file: payload.file },
+          )
+          if (res?.ok === false)
+            return { status: 0, error: res.error || '打开编辑器失败' }
           return { status: 1 }
         } catch (error) {
           return {
