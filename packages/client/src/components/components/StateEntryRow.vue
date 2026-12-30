@@ -32,7 +32,6 @@ const visibleLimit = ref(STATE_FIELDS_LIMIT_SIZE)
 const editingStateEntryKey = ref<string>()
 const editingStateText = ref('')
 const stateEditError = ref<string>()
-const storedGlobalName = ref<string>()
 
 const entryValue = computed(() => getEntryValue(props.entry))
 const childEntries = computed(() =>
@@ -302,21 +301,13 @@ function getStateValueClass(value: EncodedValue): string {
         >
           ({{ getEntryStateTypeName(entry) }})
         </span>
-        <span
-          v-if="storedGlobalName"
-          class="ml-1 shrink-0 rounded-1 bg-active px-1 color-active text-11px"
-        >
-          = {{ storedGlobalName }}
-        </span>
       </template>
       <StateEntryActions
         :entry="entry"
         :depth="depth"
         :editing="isEditingStateEntry(entry)"
         v-model:error="stateEditError"
-        v-model:stored-global-name="storedGlobalName"
         @edit="startStateEntryEdit(entry)"
-        @expand="collapsed = false"
       />
     </div>
 

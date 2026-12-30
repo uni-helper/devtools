@@ -76,22 +76,18 @@ describe('devtools-state version wrap-around and remount handling', () => {
   it('handles version wrap-around when component remounts (old request version 1000, new snapshot version 1)', async () => {
     let queryCallCount = 0
 
-    const {
-      fetchComponentState,
-      componentState,
-      componentStateLoading,
-      queryMock,
-    } = createTestState({
-      queryHandler: async (req) => {
-        queryCallCount++
-        // Backend component has remounted, returning version 1
-        return {
-          componentId: req.payload.componentId,
-          version: 1,
-          sections: [{ id: 'data', label: 'Data', entries: [] }],
-        }
-      },
-    })
+    const { fetchComponentState, componentState, componentStateLoading } =
+      createTestState({
+        queryHandler: async (req) => {
+          queryCallCount++
+          // Backend component has remounted, returning version 1
+          return {
+            componentId: req.payload.componentId,
+            version: 1,
+            sections: [{ id: 'data', label: 'Data', entries: [] }],
+          }
+        },
+      })
 
     // Simulate an old delayed request arriving with minimumVersion = 1000
     await fetchComponentState('comp-1', 1000)
@@ -104,7 +100,7 @@ describe('devtools-state version wrap-around and remount handling', () => {
 
   it('ignores obsolete delayed request when current state is already at a lower version after remount', async () => {
     let queryCount = 0
-    const { fetchComponentState, componentState, queryMock } = createTestState({
+    const { fetchComponentState, componentState } = createTestState({
       queryHandler: async (req) => {
         queryCount++
         return {

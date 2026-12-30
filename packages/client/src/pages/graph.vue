@@ -8,32 +8,17 @@ import { buildComponentTree } from '../composables/component-tree'
 import { useDevtoolsClient } from '../composables/devtools-client'
 import { REACTIVITY_GRAPH_MIN_VUE_VERSION } from '../utils/vue-version'
 
-interface GraphPageAction {
-  icon: string
-  tooltip: string
-  ariaLabel?: string
-  active?: boolean
-  pressed?: boolean
-  rounded?: 'sm' | 'full'
-  run: () => Promise<void> | void
-}
-
 const {
   apps,
-  cancelComponentInspection,
-  componentInspecting,
   components,
   componentState,
   componentStateLoading,
   error,
-  highlightComponent,
-  inspectComponentInPage,
   reactivityGraphEnabled,
   selectComponent: setSelectedComponent,
   selectedApp,
   selectedComponent,
   selectedComponentId,
-  unhighlightComponent,
 } = useDevtoolsClient()
 
 const container = ref<HTMLElement>()
@@ -60,62 +45,9 @@ const graphEmptyText = computed(() => {
   if (componentStateLoading.value) return 'Loading reactivity graph...'
   return 'No data'
 })
-const componentTreeActions = computed<GraphPageAction[]>(() => [
-  {
-    icon: 'i-carbon-select-window',
-    tooltip: componentInspecting.value
-      ? 'Cancel selecting component'
-      : 'Select component in the page',
-    ariaLabel: 'Select component in the page',
-    active: componentInspecting.value,
-    pressed: componentInspecting.value,
-    rounded: 'full',
-    run: inspectComponent,
-  },
-])
-
 async function selectComponent(componentId: string) {
   setSelectedComponent(componentId)
   await nextTick()
-}
-
-async function inspectComponent() {
-  if (componentInspecting.value) {
-    await cancelComponentInspection()
-    return
-  }
-
-  const result = await inspectComponentInPage()
-  if (!result) return
-
-  filterComponentName.value = ''
-  setSelectedComponent(result.componentId)
-  await nextTick()
-}
-
-function runComponentTreeAction(index: number) {
-  void componentTreeActions.value[index]?.run()
-}
-
-function handleGraphKeydown(event: KeyboardEvent) {
-  if (isEditableTarget(event.target)) return
-
-  if (event.key.toLowerCase() === 's' && (event.ctrlKey || event.metaKey)) {
-    event.preventDefault()
-    void inspectComponent()
-    return
-  }
-
-  if (event.key === 'Escape' && componentInspecting.value) {
-    event.preventDefault()
-    void cancelComponentInspection()
-  }
-}
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  const tag = target.tagName.toLowerCase()
-  return tag === 'input' || tag === 'textarea' || target.isContentEditable
 }
 
 onMounted(() => {
@@ -123,14 +55,10 @@ onMounted(() => {
     horizontal.value = entry.contentRect.width < 760
   })
   if (container.value) observer.observe(container.value)
-  window.addEventListener('keydown', handleGraphKeydown)
 })
 
 onUnmounted(() => {
   observer?.disconnect()
-  window.removeEventListener('keydown', handleGraphKeydown)
-  if (componentInspecting.value) void cancelComponentInspection()
-  void unhighlightComponent()
 })
 </script>
 
@@ -149,7 +77,6 @@ onUnmounted(() => {
           <div class="min-h-0 flex-1">
             <InspectorTree
               v-model:filter="filterComponentName"
-              :actions="componentTreeActions"
               component-labels
               :default-expand-depth="99"
               :empty-text="error ?? 'No components'"
@@ -159,9 +86,6 @@ onUnmounted(() => {
               :selected-node-id="selectedComponentId"
               state-key="reactivity-graph-components"
               :refresh-visible="false"
-              @action="runComponentTreeAction"
-              @hover="(componentId) => void highlightComponent(componentId)"
-              @leave="() => void unhighlightComponent()"
               @select="(componentId) => void selectComponent(componentId)"
             />
           </div>

@@ -62,7 +62,7 @@ export function createDevframeBackend(): ProbeBackend {
   const statusHandlers = new Set<(status: ProbeConnectionStatus) => void>()
 
   function emitStatus(status: ProbeConnectionStatus): void {
-    for (const handler of [...statusHandlers]) handler(status)
+    for (const handler of Array.from(statusHandlers)) handler(status)
   }
 
   return {

@@ -14,7 +14,6 @@ export interface DevtoolsClientSettings {
   expandSidebar: boolean
   scrollableSidebar: boolean
   reduceMotion: boolean
-  highlightUpdates: boolean
 }
 
 function createDefaultSettings(): DevtoolsClientSettings {
@@ -28,7 +27,6 @@ function createDefaultSettings(): DevtoolsClientSettings {
     expandSidebar: false,
     scrollableSidebar: true,
     reduceMotion: false,
-    highlightUpdates: false,
   }
 }
 
@@ -67,7 +65,6 @@ function applySettings(next: DevtoolsClientSettings) {
   settings.expandSidebar = next.expandSidebar
   settings.scrollableSidebar = next.scrollableSidebar
   settings.reduceMotion = next.reduceMotion
-  settings.highlightUpdates = next.highlightUpdates
   settings.tabSettings.hiddenTabCategories =
     next.tabSettings.hiddenTabCategories
   settings.tabSettings.hiddenTabs = next.tabSettings.hiddenTabs
@@ -106,10 +103,6 @@ function normalizeSettings(value: unknown): DevtoolsClientSettings {
       defaults.scrollableSidebar,
     ),
     reduceMotion: toBoolean(value.reduceMotion, defaults.reduceMotion),
-    highlightUpdates: toBoolean(
-      value.highlightUpdates,
-      defaults.highlightUpdates,
-    ),
   }
 }
 

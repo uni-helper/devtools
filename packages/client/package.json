@@ -8,7 +8,8 @@
     "dev": "vite",
     "stub": "vite build --watch",
     "build": "vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/dm-mono": "^5.2.5",

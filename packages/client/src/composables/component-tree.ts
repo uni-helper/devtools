@@ -10,14 +10,12 @@ export interface ComponentInspectorTreeNode {
   isFragment?: boolean
   inactive?: boolean
   favorite?: boolean
-  duration?: string
 }
 
 export function buildComponentTree(
   componentSnapshots: ComponentSnapshot[],
   filterValue: string,
   favoriteComponentKeys: ReadonlySet<string> = new Set(),
-  includeDuration = false,
 ): ComponentInspectorTreeNode[] {
   const byId = new Map(
     componentSnapshots.map((component) => [component.id, component]),
@@ -92,7 +90,6 @@ export function buildComponentTree(
       childrenByParentId,
       childCounts,
       favoriteComponentKeys,
-      includeDuration,
     ),
   )
 }
@@ -102,7 +99,6 @@ function toComponentTreeNode(
   childrenByParentId: Map<string, ComponentSnapshot[]>,
   childCounts: Map<string, number>,
   favoriteComponentKeys: ReadonlySet<string>,
-  includeDuration: boolean,
 ): ComponentInspectorTreeNode {
   const children = (childrenByParentId.get(component.id) ?? []).map((child) =>
     toComponentTreeNode(
@@ -110,7 +106,6 @@ function toComponentTreeNode(
       childrenByParentId,
       childCounts,
       favoriteComponentKeys,
-      includeDuration,
     ),
   )
   const childCount =
@@ -126,17 +121,7 @@ function toComponentTreeNode(
     isFragment: component.isFragment,
     inactive: component.inactive,
     favorite: favoriteComponentKeys.has(getComponentPreferenceKey(component)),
-    duration: includeDuration ? formatComponentDuration(component) : undefined,
   }
-}
-
-function formatComponentDuration(
-  component: ComponentSnapshot,
-): string | undefined {
-  const duration = component.lastUpdateMs ?? component.lastMountMs
-  if (duration == null || !Number.isFinite(duration)) return
-  if (duration < 0.05) return '<0.1ms'
-  return `${duration.toFixed(1)}ms`
 }
 
 export interface ComponentFilterTerm {

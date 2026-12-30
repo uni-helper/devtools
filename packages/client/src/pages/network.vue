@@ -1,50 +1,23 @@
 <script setup lang="ts">
 import { Pane, Splitpanes } from 'splitpanes'
-import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { getUniNetworkApi } from '@uni-helper/devtools-adapter'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useDevtoolsClient } from '../composables/devtools-client'
+import { useNetworkRecords } from '../composables/network-records'
 import type { NetworkRecord } from '@uni-helper/devtools-shared'
-import type { UniNetworkApi } from '@uni-helper/devtools-adapter'
 
-const { connected } = useDevtoolsClient()
-const devtoolsClient = useDevtoolsClient() as any
-const networkApi = computed<UniNetworkApi | undefined>(
-  () => devtoolsClient.client?.uniNetwork ?? getUniNetworkApi(),
-)
-
-const records = shallowRef<NetworkRecord[]>([])
-const selectedRecord = ref<NetworkRecord | undefined>()
+const { connected, uniNetwork: networkApi } = useDevtoolsClient()
+const {
+  records,
+  selectedRecord,
+  selectRecord,
+  clearSelection,
+  dispose: disposeNetworkRecords,
+} = useNetworkRecords(networkApi)
 const filterText = ref('')
 
-let unsub: (() => void) | undefined
-watch(
-  networkApi,
-  (api) => {
-    unsub?.()
-    unsub = undefined
-    if (api) {
-      unsub = api.subscribe((updated) => {
-        records.value = updated
-      })
-    } else {
-      records.value = []
-    }
-  },
-  { immediate: true },
-)
-
 onUnmounted(() => {
-  unsub?.()
+  disposeNetworkRecords()
   stopPendingTick()
-})
-
-watch(records, (newRecords) => {
-  if (
-    selectedRecord.value &&
-    !newRecords.some((r) => r.id === selectedRecord.value!.id)
-  ) {
-    selectedRecord.value = undefined
-  }
 })
 
 // 请求按发起顺序展示（越早越靠上，与 Chrome DevTools Network 一致）；探针
@@ -157,13 +130,13 @@ watch(records, () => {
 async function clearRecords() {
   if (networkApi.value) {
     await networkApi.value.clear()
-    selectedRecord.value = undefined
+    clearSelection()
     followNewest = true
   }
 }
 
 function onSelectRecord(record: NetworkRecord): void {
-  selectedRecord.value = record
+  selectRecord(record)
   // 用户在翻历史记录：暂停跟随滚动，避免阅读中被新请求顶走
   followNewest = false
 }
@@ -456,7 +429,7 @@ function formatBody(body: unknown): string {
               type="button"
               class="i-carbon-close cursor-pointer border-0 bg-transparent p-1 color-muted hover:color-base"
               title="Close detail"
-              @click="selectedRecord = undefined"
+              @click="clearSelection()"
             />
           </div>
 

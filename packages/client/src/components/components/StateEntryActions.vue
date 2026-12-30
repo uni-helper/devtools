@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { EncodedValue, StateEntry } from '@vue/devtools-kit'
-import { computed, ref } from 'vue'
+import type { StateEntry } from '@vue/devtools-kit'
+import { ref } from 'vue'
 import Checkbox from '../common/Checkbox.vue'
 import DevtoolsIcon from '../common/DevtoolsIcon.vue'
 import { useDevtoolsClient } from '../../composables/devtools-client'
@@ -15,11 +15,9 @@ const props = defineProps<{
   depth: number
   editing: boolean
 }>()
-const emit = defineEmits<{ edit: []; expand: [] }>()
+const emit = defineEmits<{ edit: [] }>()
 const stateEditError = defineModel<string>('error')
-const storedGlobalName = defineModel<string>('storedGlobalName')
 const {
-  addComponentStateEntry,
   deleteComponentState,
   editComponentState,
   executeCustomStateAction,
@@ -28,28 +26,10 @@ const {
   getEntryValue,
   openFileInEditor,
   openInEditorAvailable,
-  storeStateEntryAsGlobal,
   isComputedStateEntry,
   recomputeStateEntry,
 } = useDevtoolsClient()
-const entryValue = computed(() => getEntryValue(props.entry))
 const copied = ref<'path' | 'value'>()
-
-const childAdditionAvailable = computed(
-  () => props.entry.editable && supportsAddingChild(entryValue.value),
-)
-
-const addChildDisabled = computed(() => props.entry.meta?.disableAdd === true)
-
-function supportsAddingChild(value: EncodedValue): boolean {
-  const custom = getCustomEncodedValue(value)
-  if (custom && (custom.readOnly || custom.abstract)) return false
-  value = getDisplayValue(value)
-  return (
-    !addChildDisabled.value &&
-    (value.kind === 'array' || value.kind === 'object' || value.kind === 'map')
-  )
-}
 
 function isStateEntryEditable(entry: StateEntry): boolean {
   if (!entry.editable) return false
@@ -113,41 +93,6 @@ async function removeStateEntry(entry: StateEntry) {
   try {
     stateEditError.value = undefined
     await deleteComponentState(entry)
-  } catch (err) {
-    stateEditError.value = err instanceof Error ? err.message : String(err)
-  }
-}
-
-async function addChildStateEntry(entry: StateEntry) {
-  try {
-    stateEditError.value = undefined
-    emit('expand')
-    await addComponentStateEntry(entry)
-  } catch (err) {
-    stateEditError.value = err instanceof Error ? err.message : String(err)
-  }
-}
-
-function stateEntryGlobalStorageAvailable(entry: StateEntry): boolean {
-  const value = getEntryValue(entry)
-  if (
-    'handle' in getDisplayValue(value) ||
-    getCustomEncodedValue(value)?.handle
-  )
-    return true
-  return entry.meta?.inspectorId == null
-}
-
-async function storeEntryAsGlobal(entry: StateEntry) {
-  try {
-    stateEditError.value = undefined
-    const name = await storeStateEntryAsGlobal(entry)
-    if (!name) return
-
-    storedGlobalName.value = name
-    window.setTimeout(() => {
-      if (storedGlobalName.value === name) storedGlobalName.value = undefined
-    }, 3000)
   } catch (err) {
     stateEditError.value = err instanceof Error ? err.message : String(err)
   }
@@ -324,16 +269,6 @@ async function openCustomFile(entry: StateEntry) {
       </template>
     </template>
     <button
-      v-if="childAdditionAvailable"
-      v-tooltip.bottom="'Add child value'"
-      class="h-5 w-5 shrink-0 rounded-1 border-0 bg-transparent p-0.5 color-muted flex items-center justify-center hover:bg-active hover:color-base"
-      type="button"
-      aria-label="Add child state value"
-      @click.stop="addChildStateEntry(entry)"
-    >
-      <span class="i-carbon-add-alt text-4" aria-hidden="true" />
-    </button>
-    <button
       v-if="depth > 0 && entry.editable"
       v-tooltip.bottom="'Delete value'"
       class="h-5 w-5 shrink-0 rounded-1 border-0 bg-transparent p-0.5 color-muted flex items-center justify-center hover:bg-active hover:color-base"
@@ -352,20 +287,6 @@ async function openCustomFile(entry: StateEntry) {
       @click.stop="recomputeEntry(entry)"
     >
       <span class="i-carbon-renew text-4" aria-hidden="true" />
-    </button>
-    <button
-      v-if="stateEntryGlobalStorageAvailable(entry)"
-      v-tooltip.bottom="
-        storedGlobalName
-          ? `Stored as ${storedGlobalName}`
-          : 'Store as global variable'
-      "
-      class="h-5 w-5 shrink-0 rounded-1 border-0 bg-transparent p-0.5 color-muted flex items-center justify-center hover:bg-active hover:color-base"
-      type="button"
-      aria-label="Store state value as global variable"
-      @click.stop="storeEntryAsGlobal(entry)"
-    >
-      <span class="i-carbon-terminal text-4" aria-hidden="true" />
     </button>
     <button
       v-tooltip.bottom="copied === 'value' ? 'Copied value' : 'Copy value'"

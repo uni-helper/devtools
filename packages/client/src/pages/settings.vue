@@ -13,8 +13,7 @@ const { categorizedTabs: categories } = useDevtoolsTabCatalog()
 const { dark, setDarkMode } = useDevtoolsColorMode()
 const { settings, resetDevtoolsSettings } = useDevtoolsSettings()
 
-const { scale, expandSidebar, scrollableSidebar, highlightUpdates } =
-  toRefs(settings)
+const { scale, expandSidebar, scrollableSidebar } = toRefs(settings)
 const { hiddenTabCategories, hiddenTabs, pinnedTabs } = toRefs(
   settings.tabSettings,
 )
@@ -227,9 +226,6 @@ function setListValue(list: Ref<string[]>, name: string, enabled: boolean) {
             </Checkbox>
             <Checkbox v-model="scrollableSidebar" class="text-sm">
               <span class="op75">Scrollable Sidebar</span>
-            </Checkbox>
-            <Checkbox v-model="highlightUpdates" class="text-sm">
-              <span class="op75">Highlight component updates</span>
             </Checkbox>
           </div>
 

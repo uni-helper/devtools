@@ -79,6 +79,23 @@ export function getUniNetworkApi(): UniNetworkApi | undefined {
   return activeUniNetwork
 }
 
+function normalizeRoutePath(path: string): string {
+  const bare = path.split(/[?#]/)[0] ?? ''
+  return bare.startsWith('/') ? bare : `/${bare}`
+}
+
+function findMatchedRoutes(
+  routes: RouterRouteRecordSnapshot[],
+  path: string | undefined,
+): RouterRouteRecordSnapshot[] {
+  if (!path) return []
+  const normalized = normalizeRoutePath(path)
+  const matched = routes.find(
+    (route) => normalizeRoutePath(route.path) === normalized,
+  )
+  return matched ? [matched] : []
+}
+
 export interface ConnectUniRpcClientOptions {
   /** fixtures 假数据调试模式；URL `?mock` 的解析由调用方负责（shared 的 isMockPanelUrl），adapter 不读 URL */
   mock?: boolean
@@ -748,24 +765,28 @@ export function connectUniRpcClient(
 
         let currentRoute: RouterRouteSnapshot | undefined
         if (routerInfo?.currentRoute) {
+          const path = routerInfo.currentRoute.path
           currentRoute = {
-            path: routerInfo.currentRoute.path,
-            fullPath:
-              routerInfo.currentRoute.fullPath || routerInfo.currentRoute.path,
+            path,
+            fullPath: routerInfo.currentRoute.fullPath || path,
             query: routerInfo.currentRoute.query,
-            name: routerInfo.currentRoute.path.replace(/^\//, ''),
+            name: path.replace(/^\//, ''),
+            matched: findMatchedRoutes(registeredRoutes, path),
           }
         } else if (request.appId) {
+          const path = `/${request.appId}`
           currentRoute = {
-            path: `/${request.appId}`,
-            fullPath: `/${request.appId}`,
+            path,
+            fullPath: path,
             name: request.appId,
+            matched: findMatchedRoutes(registeredRoutes, path),
           }
         } else if (registeredRoutes[0]) {
           currentRoute = {
             path: registeredRoutes[0].path,
             fullPath: registeredRoutes[0].path,
             name: registeredRoutes[0].name,
+            matched: [registeredRoutes[0]],
           }
         }
 
@@ -794,16 +815,15 @@ export function connectUniRpcClient(
             name: app.id,
           }))
 
+        const normInput = normalizeRoutePath(inputPath)
+        const bareInput = normInput.slice(1)
         const matched = allRoutes.filter((r) => {
-          if (!inputPath || inputPath === '/') return true
-          const normInput = inputPath.startsWith('/')
-            ? inputPath
-            : `/${inputPath}`
-          const normPath = r.path.startsWith('/') ? r.path : `/${r.path}`
+          if (!normInput || normInput === '/') return true
+          const normPath = normalizeRoutePath(r.path)
           return (
             normPath === normInput ||
             normPath.startsWith(normInput) ||
-            (r.name && r.name.toLowerCase().includes(inputPath.toLowerCase()))
+            (r.name && r.name.toLowerCase().includes(bareInput.toLowerCase()))
           )
         })
 

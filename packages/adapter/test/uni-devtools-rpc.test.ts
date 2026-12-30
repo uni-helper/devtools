@@ -342,16 +342,43 @@ describe('协议语义（注入脚本化数据源，无需 mock devframe/client�
     client.dispose()
   })
 
-  it('router:snapshot 走共享回落逻辑（registered-routes + router-info）', async () => {
+  it('router:snapshot 走共享回落逻辑并回填 currentRoute.matched', async () => {
     const be = createScriptedBackend()
     const client = connectUniRpcClient({ backend: be })
     const res = (await client.query({ type: 'router:snapshot' })) as {
-      currentRoute: { path: string; name: string }
+      currentRoute: {
+        path: string
+        name: string
+        matched?: Array<{ path: string; name?: string }>
+      }
       routes: Array<{ path: string }>
     }
 
-    expect(res.currentRoute).toMatchObject({ path: '/a/b', name: 'a/b' })
+    expect(res.currentRoute).toMatchObject({
+      path: '/a/b',
+      name: 'a/b',
+      matched: [{ path: '/a/b', name: 'a/b' }],
+    })
     expect(res.routes).toEqual([{ path: '/a/b', name: 'a/b' }])
+    client.dispose()
+  })
+
+  it('router:matchedRoutes 忽略 query 与 hash 进行路径匹配', async () => {
+    const be = createScriptedBackend()
+    const client = connectUniRpcClient({ backend: be })
+
+    const withQuery = (await client.query({
+      type: 'router:matchedRoutes',
+      payload: { path: '/a/b?id=1&from=home' },
+    })) as { routes: Array<{ path: string; name?: string }> }
+    expect(withQuery.routes).toEqual([{ path: '/a/b', name: 'a/b' }])
+
+    const withHash = (await client.query({
+      type: 'router:matchedRoutes',
+      payload: { path: '/a/b#section' },
+    })) as { routes: Array<{ path: string; name?: string }> }
+    expect(withHash.routes).toEqual([{ path: '/a/b', name: 'a/b' }])
+
     client.dispose()
   })
 })
